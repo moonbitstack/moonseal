@@ -44,6 +44,7 @@ fn text(bytes : Bytes) -> Json {
 
 ///|
 /// A fresh X25519 identity from the browser's random source.
+#export_name("keygen")
 pub fn keygen() -> String {
   result(fn() raise @spec.Refused {
     let me = @x25519.Identity::generate(random=@system.source)
@@ -56,6 +57,7 @@ pub fn keygen() -> String {
 
 ///|
 /// A fresh post-quantum identity: one seed that expands into both halves.
+#export_name("keygen_pq")
 pub fn keygen_pq() -> String {
   result(fn() raise @spec.Refused {
     let me = @mlkem768x25519.Identity::generate(random=@system.source)
@@ -69,6 +71,7 @@ pub fn keygen_pq() -> String {
 ///|
 /// A fresh tagged identity: the scalar a device would hold, in hex, and the
 /// recipient a sender writes.
+#export_name("keygen_tag")
 pub fn keygen_tag() -> String {
   result(fn() raise @spec.Refused {
     let me = @p256tag.Identity::generate(random=@system.source)
@@ -81,6 +84,7 @@ pub fn keygen_tag() -> String {
 
 ///|
 /// The same for the hybrid tagged type, whose secret is one seed.
+#export_name("keygen_tag_pq")
 pub fn keygen_tag_pq() -> String {
   result(fn() raise @spec.Refused {
     let me = @mlkem768p256tag.Identity::generate(random=@system.source)
@@ -93,6 +97,7 @@ pub fn keygen_tag_pq() -> String {
 
 ///|
 /// `message` sealed to a passphrase at work factor `log_n`, as armor.
+#export_name("seal_passphrase")
 pub fn seal_passphrase(
   passphrase : String,
   message : String,
@@ -137,6 +142,7 @@ fn recipient_of(key : String) -> &@spec.Recipient raise @spec.Refused {
 
 ///|
 /// `message` sealed to every key in `keys`, as armor.
+#export_name("seal_to")
 pub fn seal_to(keys : String, message : String) -> String {
   result(fn() raise @spec.Refused {
     let recipients : Array[&@spec.Recipient] = []
@@ -153,6 +159,7 @@ pub fn seal_to(keys : String, message : String) -> String {
 }
 
 ///|
+#export_name("open_passphrase")
 pub fn open_passphrase(passphrase : String, armored : String) -> String {
   result(fn() raise @spec.Refused {
     let identities : Array[&@spec.Identity] = [
@@ -165,6 +172,7 @@ pub fn open_passphrase(passphrase : String, armored : String) -> String {
 ///|
 /// `armored` opened with any of the `AGE-SECRET-KEY-1…` or
 /// `AGE-SECRET-KEY-PQ-1…` keys in `secrets`.
+#export_name("open_with")
 pub fn open_with(secrets : String, armored : String) -> String {
   result(fn() raise @spec.Refused {
     let identities : Array[&@spec.Identity] = []
@@ -183,6 +191,7 @@ pub fn open_with(secrets : String, armored : String) -> String {
 
 ///|
 /// `armored` opened with a tagged identity, written as the hex of its scalar.
+#export_name("open_tag")
 pub fn open_tag(secret : String, armored : String) -> String {
   result(fn() raise @spec.Refused {
     let scalar = @base16.decode(secret) catch {
@@ -196,6 +205,7 @@ pub fn open_tag(secret : String, armored : String) -> String {
 
 ///|
 /// The same, with the seed the hybrid tagged identity is made of.
+#export_name("open_tag_pq")
 pub fn open_tag_pq(seed : String, armored : String) -> String {
   result(fn() raise @spec.Refused {
     let material = @base16.decode(seed) catch {
@@ -209,6 +219,7 @@ pub fn open_tag_pq(seed : String, armored : String) -> String {
 
 ///|
 /// What the header of an armored file says, and how long its payload is.
+#export_name("inspect")
 pub fn inspect(armored : String) -> String {
   result(fn() raise @spec.Refused {
     let bytes = @armor.decode(armored)

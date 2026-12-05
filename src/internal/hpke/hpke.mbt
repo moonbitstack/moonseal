@@ -54,9 +54,9 @@ let sha256 : () -> &@cryptspec.Hash = fn() -> &@cryptspec.Hash {
 /// ChaCha20-Poly1305 (0x0003).
 fn suite(kem : Kem) -> Bytes {
   let out = @buffer.Buffer(capacity=10)
-  out.write_bytes(b"HPKE")
-  out.write_bytes(u16(kem.id()))
-  out.write_bytes(b"\x00\x01\x00\x03")
+  out.write_bytesview(b"HPKE")
+  out.write_bytesview(u16(kem.id()))
+  out.write_bytesview(b"\x00\x01\x00\x03")
   out.to_bytes()
 }
 
@@ -65,8 +65,8 @@ fn suite(kem : Kem) -> Bytes {
 /// spells as the letters `KEM` and the KEM's number.
 fn kem_suite(kem : Kem) -> Bytes {
   let out = @buffer.Buffer(capacity=5)
-  out.write_bytes(b"KEM")
-  out.write_bytes(u16(kem.id()))
+  out.write_bytesview(b"KEM")
+  out.write_bytesview(u16(kem.id()))
   out.to_bytes()
 }
 
@@ -87,12 +87,12 @@ fn labeled_derive(
   len : Int32,
 ) -> Bytes {
   let material = @buffer.Buffer(capacity=seed.length() + label.length() + 32)
-  material.write_bytes(seed)
-  material.write_bytes(b"HPKE-v1")
-  material.write_bytes(kem_suite(kem))
-  material.write_bytes(u16(label.length()))
-  material.write_bytes(@utf8.encode(label))
-  material.write_bytes(u16(len))
+  material.write_bytesview(seed)
+  material.write_bytesview(b"HPKE-v1")
+  material.write_bytesview(kem_suite(kem))
+  material.write_bytesview(u16(label.length()))
+  material.write_bytesview(@utf8.encode(label))
+  material.write_bytesview(u16(len))
   @sha3.shake256(material.to_bytes(), len)
 }
 
@@ -197,10 +197,10 @@ fn extract(
   ikm : BytesView,
 ) -> Bytes {
   let material = @buffer.Buffer(capacity=id.length() + label.length() + 32)
-  material.write_bytes(b"HPKE-v1")
-  material.write_bytes(id)
-  material.write_bytes(@utf8.encode(label))
-  material.write_bytes(ikm)
+  material.write_bytesview(b"HPKE-v1")
+  material.write_bytesview(id)
+  material.write_bytesview(@utf8.encode(label))
+  material.write_bytesview(ikm)
   @hkdf.extract(material.to_bytes(), sha256, salt~).bytes()
 }
 
@@ -215,11 +215,11 @@ fn expand(
   len : Int32,
 ) -> Bytes {
   let context = @buffer.Buffer(capacity=id.length() + label.length() + 40)
-  context.write_bytes(u16(len))
-  context.write_bytes(b"HPKE-v1")
-  context.write_bytes(id)
-  context.write_bytes(@utf8.encode(label))
-  context.write_bytes(info)
+  context.write_bytesview(u16(len))
+  context.write_bytesview(b"HPKE-v1")
+  context.write_bytesview(id)
+  context.write_bytesview(@utf8.encode(label))
+  context.write_bytesview(info)
   @hkdf.expand(@hkdf.Prk::new(prk, sha256), info=context.to_bytes(), len~)
 }
 
@@ -235,8 +235,8 @@ pub fn context(kem : Kem, shared : BytesView, info : BytesView) -> Context {
   let info_hash = extract(id, b""[:], "info_hash", info)
   let schedule = @buffer.Buffer(capacity=1 + psk_id_hash.length() * 2)
   schedule.write_byte(b'\x00')
-  schedule.write_bytes(psk_id_hash)
-  schedule.write_bytes(info_hash)
+  schedule.write_bytesview(psk_id_hash)
+  schedule.write_bytesview(info_hash)
   let schedule = schedule.to_bytes()
   let secret = extract(id, shared, "secret", b""[:])
   {

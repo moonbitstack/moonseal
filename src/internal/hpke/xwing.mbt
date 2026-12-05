@@ -117,11 +117,11 @@ fn combine(
   public : BytesView,
 ) -> Bytes {
   let parts = @buffer.Buffer(capacity=64 + 64 + xwing_label.length())
-  parts.write_bytes(pq)
-  parts.write_bytes(x)
-  parts.write_bytes(share)
-  parts.write_bytes(public)
-  parts.write_bytes(xwing_label)
+  parts.write_bytesview(pq)
+  parts.write_bytesview(x)
+  parts.write_bytesview(share)
+  parts.write_bytesview(public)
+  parts.write_bytesview(xwing_label)
   @sha3.hash(parts.to_bytes(), kind=@sha3.Sha3_256)
 }
 

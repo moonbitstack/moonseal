@@ -17,18 +17,18 @@ let group : Int32 = 48
 /// The line that starts a block, and the one that ends it.
 fn begin_line() -> Bytes {
   let out = @buffer.Buffer(capacity=40)
-  out.write_bytes(b"-----BEGIN ")
-  out.write_bytes(@utf8.encode(label))
-  out.write_bytes(b"-----")
+  out.write_bytesview(b"-----BEGIN ")
+  out.write_bytesview(@utf8.encode(label))
+  out.write_bytesview(b"-----")
   out.to_bytes()
 }
 
 ///|
 fn end_line() -> Bytes {
   let out = @buffer.Buffer(capacity=40)
-  out.write_bytes(b"-----END ")
-  out.write_bytes(@utf8.encode(label))
-  out.write_bytes(b"-----")
+  out.write_bytesview(b"-----END ")
+  out.write_bytesview(@utf8.encode(label))
+  out.write_bytesview(b"-----")
   out.to_bytes()
 }
 
@@ -77,7 +77,7 @@ pub fn Encoder::new() -> Self {
 /// Take some bytes and give back the lines that are now complete. Nothing comes
 /// back until at least 48 bytes have arrived, which is exactly one line.
 pub fn Encoder::write(self : Encoder, bytes : BytesView) -> String {
-  self.pending.write_bytes(bytes)
+  self.pending.write_bytesview(bytes)
   let held = self.pending.to_bytes()
   let out = StringBuilder(capacity=held.length() * 3 / 2 + 4)
   let mut at = 0
@@ -89,7 +89,7 @@ pub fn Encoder::write(self : Encoder, bytes : BytesView) -> String {
     at = at + group
   }
   self.pending.reset()
-  self.pending.write_bytes(held.clamped_view(start=at))
+  self.pending.write_bytesview(held.clamped_view(start=at))
   out.to_string()
 }
 
@@ -223,7 +223,7 @@ fn Decoder::line_of(self : Decoder) -> Unit raise @spec.Refused {
         let decoded = @base64.decode(text_of(line), padding=true, strict=true) catch {
           _ => raise @spec.Refused::Armor(at=start, want="canonical base64")
         }
-        self.out.write_bytes(decoded)
+        self.out.write_bytesview(decoded)
         if width < columns {
           self.place = AfterShortLine
         }

@@ -81,7 +81,7 @@ fn Wire::mpint(self : Wire) -> Bytes raise @spec.Refused {
 /// bytes.
 fn put_string(out : @buffer.Buffer, bytes : BytesView) -> Unit {
   put_uint32(out, bytes.length())
-  out.write_bytes(bytes)
+  out.write_bytesview(bytes)
 }
 
 ///|

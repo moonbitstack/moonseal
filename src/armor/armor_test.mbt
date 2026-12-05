@@ -72,10 +72,10 @@ test "armor read in pieces is the same file" {
   while at < units.length() {
     let end = if at + 7 < units.length() { at + 7 } else { units.length() }
     decoder.push(text_of(units, at, end))
-    out.write_bytes(decoder.take())
+    out.write_bytesview(decoder.take())
     at = end
   }
-  out.write_bytes(decoder.finish())
+  out.write_bytesview(decoder.finish())
   assert_eq(out.to_bytes(), plain)
 }
 

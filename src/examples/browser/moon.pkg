@@ -18,22 +18,7 @@ import {
 }
 
 options(
-  link: {
-    "js": {
-      "exports": [
-        "keygen",
-        "keygen_pq",
-        "keygen_tag",
-        "keygen_tag_pq",
-        "seal_passphrase",
-        "seal_to",
-        "open_passphrase",
-        "open_with",
-        "open_tag",
-        "open_tag_pq",
-        "inspect",
-      ],
-      "format": "esm",
-    },
-  },
+  link: { "js": { "format": "esm" } },
 )
+
+pkgtype(kind: "foreign_library")

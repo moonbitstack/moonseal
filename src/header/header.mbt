@@ -37,7 +37,7 @@ pub fn Header::new(stanzas : Array[@spec.Stanza]) -> Self raise @spec.Refused {
   check(stanzas)
   let text = render(stanzas)
   let prefix = @buffer.from_bytes(text)
-  prefix.write_bytes(b"---")
+  prefix.write_bytesview(b"---")
   { stanzas, mac: b"", prefix: prefix.to_bytes(), }
 }
 
@@ -52,7 +52,7 @@ pub fn Header::stanzas(self : Header) -> Array[@spec.Stanza] {
 pub fn Header::encode(self : Header, file_key~ : BytesView) -> Bytes {
   let out = @buffer.from_bytes(self.prefix)
   out.write_byte(b' ')
-  out.write_bytes(
+  out.write_bytesview(
     @utf8.encode(@base64.encode(mac_over(self.prefix, file_key), padding=false)),
   )
   out.write_byte(b'\n')
@@ -177,7 +177,7 @@ fn stanza_at(
     ) catch {
       _ => raise @spec.Refused::Header(at=cursor, want="a base64 body")
     }
-    body.write_bytes(decoded)
+    body.write_bytesview(decoded)
     cursor = body_end + 1
     if width < 64 {
       break
@@ -303,21 +303,21 @@ fn check(stanzas : Array[@spec.Stanza]) -> Unit raise @spec.Refused {
 /// The header as text, up to but not including the `---` of the MAC line.
 fn render(stanzas : Array[@spec.Stanza]) -> Bytes {
   let out = @buffer.Buffer(capacity=1024)
-  out.write_bytes(@utf8.encode(version))
+  out.write_bytesview(@utf8.encode(version))
   out.write_byte(b'\n')
   for stanza in stanzas {
-    out.write_bytes(b"-> ")
-    out.write_bytes(@utf8.encode(stanza.kind))
+    out.write_bytesview(b"-> ")
+    out.write_bytesview(@utf8.encode(stanza.kind))
     for arg in stanza.args {
       out.write_byte(b' ')
-      out.write_bytes(@utf8.encode(arg))
+      out.write_bytesview(@utf8.encode(arg))
     }
     out.write_byte(b'\n')
     let body = @base64.encode(stanza.body, padding=false)
     let mut at = 0
     while at < body.length() {
       let end = if at + 64 < body.length() { at + 64 } else { body.length() }
-      out.write_bytes(@utf8.encode(body.exact_view(start=at, end~)))
+      out.write_bytesview(@utf8.encode(body.exact_view(start=at, end~)))
       out.write_byte(b'\n')
       at = end
     }

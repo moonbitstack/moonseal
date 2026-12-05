@@ -62,7 +62,7 @@ pub fn drain(source : &Source) -> Bytes raise @spec.Refused {
     if piece.length() == 0 {
       break
     }
-    out.write_bytes(piece)
+    out.write_bytesview(piece)
   }
   out.to_bytes()
 }
@@ -89,7 +89,7 @@ pub extend BytesSink with Sink::{write}
 
 ///|
 pub impl Sink for BytesSink with fn write(self, bytes~) {
-  self.buffer.write_bytes(bytes)
+  self.buffer.write_bytesview(bytes)
 }
 
 ///|
@@ -117,17 +117,17 @@ pub fn seal(
   let nonce = @spec.draw(random, @stream.nonce)
   let head = @header.Header::new(stanzas)
   let out = @buffer.Buffer(capacity=plain.length() + 1024)
-  out.write_bytes(head.encode(file_key~))
-  out.write_bytes(nonce)
+  out.write_bytesview(head.encode(file_key~))
+  out.write_bytesview(nonce)
   let sealer = @stream.Sealer::new(key=@stream.payload_key(file_key~, nonce~))
   let mut at = 0
   while plain.length() - at > @stream.chunk {
     let piece = plain.clamped_view(start=at, end=at + @stream.chunk)
-    out.write_bytes(sealer.chunk(plain=piece, last=false))
+    out.write_bytesview(sealer.chunk(plain=piece, last=false))
     at = at + @stream.chunk
   }
   let rest = plain.clamped_view(start=at)
-  out.write_bytes(sealer.chunk(plain=rest, last=true))
+  out.write_bytesview(sealer.chunk(plain=rest, last=true))
   out.to_bytes()
 }
 
@@ -231,7 +231,7 @@ fn payload(
         raise @spec.Refused::Payload(at=@stream.nonce + at)
       error => raise error
     }
-    out.write_bytes(piece)
+    out.write_bytesview(piece)
     base = base + take
     if last {
       break

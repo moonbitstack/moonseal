@@ -20,8 +20,8 @@ pub fn compute(
   label~ : BytesView,
 ) -> Bytes {
   let named = @buffer.Buffer(capacity=enc.length() + 4)
-  named.write_bytes(enc)
-  named.write_bytes(@sha2.hash(recipient).clamped_view(end=4))
+  named.write_bytesview(enc)
+  named.write_bytesview(@sha2.hash(recipient).clamped_view(end=4))
   let prk = @hkdf.extract(named.to_bytes(), sha256, salt=label)
   prk.bytes().clamped_view(end=4).to_owned()
 }

@@ -37,7 +37,9 @@ fn open(chunks : Array[Bytes]) -> Bytes raise @spec.Refused {
   let opener = @stream.Opener::new(key=key()) catch { _ => abort("no") }
   let out = @buffer.Buffer(capacity=1024)
   for i, chunk in chunks {
-    out.write_bytes(opener.chunk(cipher=chunk, last=i == chunks.length() - 1))
+    out.write_bytesview(
+      opener.chunk(cipher=chunk, last=i == chunks.length() - 1),
+    )
   }
   out.to_bytes()
 }
