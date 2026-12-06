@@ -1,1 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><title>moonseal</title><defs><radialGradient id="seal-w" cx="36%" cy="30%" r="80%"><stop offset="0" stop-color="#4a3320"/><stop offset="1" stop-color="#1d130b"/></radialGradient></defs><circle cx="32" cy="32" r="29.5" fill="url(#seal-w)" stroke="#c8a35a" stroke-width="2"/><g transform="translate(32 32) scale(.84) translate(-32 -32)"><g fill="none" stroke="#e3c483" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 21A19 19 0 0 1 49.5 21"/><circle cx="32" cy="27" r="9.5"/><circle cx="32" cy="27" r="4"/><path d="M32 36.5V50"/><path d="M32 50L19.5 45M22.4 41.2l-2.9 3.8 4.6 1.8"/><path d="M32 50L44.5 45M41.6 41.2l2.9 3.8-4.6 1.8"/></g></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>moonseal</title>
+  <rect x="4" y="4" width="56" height="56" rx="14" fill="#1d130b" stroke="#c8a35a" stroke-width="2.4"/>
+  <path d="M16 22a17 17 0 0 1 32 0" fill="none" stroke="#e3c483" stroke-width="2.8" stroke-linecap="round"/>
+  <circle cx="32" cy="27" r="8.5" fill="none" stroke="#e3c483" stroke-width="2.8"/>
+  <circle cx="32" cy="27" r="3.4" fill="#e3c483"/>
+  <path d="M32 35.5V49M32 49l-10-4M32 49l10-4" fill="none" stroke="#e3c483" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
