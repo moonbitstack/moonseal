@@ -138,8 +138,15 @@ test "panic a short chunk that is not the last" {
 }
 
 ///|
-test "panic a key of the wrong size" {
-  ignore(@stream.Sealer::new(key=Bytes::make(16, 0)))
+test "refuse a key of the wrong size" {
+  assert_true(
+    try {
+      ignore(@stream.Sealer::new(key=Bytes::make(16, 0)))
+      false
+    } catch {
+      _ => true
+    },
+  )
 }
 
 ///|
