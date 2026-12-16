@@ -10,6 +10,6 @@ source = "."
 
 import {
   "moonbitlang/x@0.5.1",
-  "moonbitstack/moonseal@0.2.3",
+  "moonbitstack/moonseal@0.2.2",
   "moonbitstack/moonseed@0.2.2",
 }
