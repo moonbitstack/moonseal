@@ -404,6 +404,10 @@ sealed under the same recipients differ from their first byte.
 | A written form for a tagged identity | The format defines none: the secret is in a token, and naming it is the plugin's business. |
 | Certificates and tokens | Those assert who somebody is. This is a message, and asserts nothing. |
 
+## Conformance
+
+CI verifies all targets on `ubuntu-26.04`, `macos-26`, and `windows-2025`, and runs a parallel `interop` job verifying compatibility against `age` (`v1.3.2`) and `rage` (`v0.11.1`).
+
 ## Licence
 
 Apache-2.0. See [LICENSE](LICENSE).
