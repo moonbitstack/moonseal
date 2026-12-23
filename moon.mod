@@ -1,6 +1,6 @@
 name = "moonbitstack/moonseal"
 
-version = "0.2.4"
+version = "0.3.0"
 
 readme = "README.md"
 
@@ -53,7 +53,9 @@ keywords = [
   "yubikey",
   "fips203",
   "rfc4253",
-  "moonbit",
+  "rage",
+  "age-encryption",
+  "minisign",
 ]
 
 description = "File and message encryption for MoonBit, for one or several recipients."
