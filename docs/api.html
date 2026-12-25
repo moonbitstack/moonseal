@@ -106,6 +106,8 @@
   Limit(want~ : Int32, got~ : Int32)
 }</div><div class="d">Why this library would not do what it was asked.</div><div class="d">The variants are the places a file can stop being a file: the header does not say what the format says it says, a stanza of a known type does not either, the MAC over the header does not check out, no identity opened any stanza, a payload chunk did not authenticate, the text was not the armor it claimed to be, a key is not the size this format defines, the random source the caller handed in could not give what the file needs, or an input was longer than this library will read.</div><div class="d"><code>at</code> is an offset in bytes from the start of the input the call was given.</div></div>
         <div class="fn"><div class="sig">pub fn draw(&amp;@moonseed.Source, Int32) -&gt; <span class="r">Bytes raise Refused</span></div><div class="d"><code>len</code> bytes from <code>random</code>, or the reason it had none as a refusal.</div><div class="d">A recipient type calls this for its ephemeral material, so that a failing source arrives as the one error type every call here raises.</div></div>
+        <div class="fn"><div class="sig">pub fn parse_identities(StringView, (StringView) -&gt; <span class="r">&amp;Identity raise Refused) -&gt; Array[&amp;Identity] raise Refused</span></div><div class="d">Parse an <code>age</code> identities file (<code>#</code> comment lines and blank lines skipped), dispatching each trimmed identity line to the caller-supplied <code>of</code> parser.</div></div>
+        <div class="fn"><div class="sig">pub fn parse_recipients(StringView, (StringView) -&gt; <span class="r">&amp;Recipient raise Refused) -&gt; Array[&amp;Recipient] raise Refused</span></div><div class="d">Parse an <code>age</code> recipients file (<code>#</code> comment lines and blank lines skipped), dispatching each trimmed recipient line to the caller-supplied <code>of</code> parser.</div><div class="d">Accepting <code>of</code> as a callback keeps <code>moonseal/spec</code> decoupled from every concrete recipient package so unused KEMs and ciphers stay tree-shaken.</div></div>
         <div class="fn"><div class="sig">pub fn text_key(StringView, hrp~ : String, what~ : String) -&gt; <span class="r">Bytes raise Refused</span></div><div class="d">The bytes behind a written key whose prefix is <code>hrp</code>.</div><div class="d">The case of the string carries no meaning — bech32 allows either, and its checksum is always taken over the lowercase form — so <code>hrp</code> is compared in lowercase. A string whose checksum holds only as bech32m is named as that mistake, since it is one the caller can act on.</div></div>
       </div>
 
@@ -162,11 +164,13 @@
         <div class="fn"><div class="sig">pub fn Identity::new(BytesView) -&gt; <span class="r">Self raise @spec.Refused</span></div><div class="d">From thirty-two bytes of secret key.</div></div>
         <div class="fn"><div class="sig">pub fn Identity::of(StringView) -&gt; <span class="r">Self raise @spec.Refused</span></div><div class="d">From its written form, <code>AGE-SECRET-KEY-1…</code>.</div></div>
         <div class="fn"><div class="sig">pub fn Identity::public(Self) -&gt; <span class="r">Recipient</span></div><div class="d">The public half, which is what a sender needs.</div></div>
+        <div class="fn"><div class="sig">pub fn Identity::to_string(Self) -&gt; <span class="r">String</span></div></div>
         <div class="fn"><div class="sig">pub fn Identity::unwrap(Self, stanza~ : @spec.Stanza) -&gt; <span class="r">Bytes? raise @spec.Refused</span></div></div>
         <div class="fn"><div class="sig">pub fn Recipient::code(Self) -&gt; <span class="r">String</span></div><div class="d">The written form, <code>age1…</code>.</div></div>
         <div class="fn"><div class="sig">pub fn Recipient::key(Self) -&gt; <span class="r">BytesView</span></div><div class="d">The raw key, for comparing one recipient with another.</div></div>
         <div class="fn"><div class="sig">pub fn Recipient::new(BytesView) -&gt; <span class="r">Self raise @spec.Refused</span></div><div class="d">From thirty-two bytes of public key.</div></div>
         <div class="fn"><div class="sig">pub fn Recipient::of(StringView) -&gt; <span class="r">Self raise @spec.Refused</span></div><div class="d">From its written form, <code>age1…</code>. The case of the string carries no meaning: bech32 allows either, and the checksum is taken over the lowercase one.</div></div>
+        <div class="fn"><div class="sig">pub fn Recipient::to_string(Self) -&gt; <span class="r">String</span></div></div>
         <div class="fn"><div class="sig">pub fn Recipient::wrap(Self, file_key~ : BytesView, random~ : &amp;@moonseed.Source) -&gt; <span class="r">@spec.Stanza raise @spec.Refused</span></div></div>
       </div>
 
@@ -197,6 +201,7 @@
         <div class="fn"><div class="sig">pub fn Recipient::kind(Self) -&gt; <span class="r">String</span></div><div class="d">Which kind of SSH key this is. </div></div>
         <div class="fn"><div class="sig">pub fn Recipient::new(BytesView) -&gt; <span class="r">Self raise @spec.Refused</span></div><div class="d">From the key as SSH writes it: the type name, then the type's fields, all length-prefixed.</div><div class="d">A key of a type this library does not implement is refused rather than carried: a recipient type has to wrap a file key, and there is nothing to call for a key that only signs.</div></div>
         <div class="fn"><div class="sig">pub fn Recipient::of(StringView) -&gt; <span class="r">Self raise @spec.Refused</span></div><div class="d">From an <code>authorized_keys</code> line: options first if there are any, then the type, then the base64 key, then a comment that is not read.</div></div>
+        <div class="fn"><div class="sig">pub fn Recipient::to_string(Self) -&gt; <span class="r">String</span></div></div>
         <div class="fn"><div class="sig">pub fn Recipient::wrap(Self, file_key~ : BytesView, random~ : &amp;@moonseed.Source) -&gt; <span class="r">@spec.Stanza raise @spec.Refused</span></div></div>
       </div>
 
@@ -209,11 +214,13 @@
         <div class="fn"><div class="sig">pub fn Identity::new(BytesView) -&gt; <span class="r">Self raise @spec.Refused</span></div><div class="d">From thirty-two bytes of seed.</div></div>
         <div class="fn"><div class="sig">pub fn Identity::of(StringView) -&gt; <span class="r">Self raise @spec.Refused</span></div><div class="d">From its written form, <code>AGE-SECRET-KEY-PQ-1…</code>.</div></div>
         <div class="fn"><div class="sig">pub fn Identity::public(Self) -&gt; <span class="r">Recipient</span></div><div class="d">The public half, which is what a sender needs.</div></div>
+        <div class="fn"><div class="sig">pub fn Identity::to_string(Self) -&gt; <span class="r">String</span></div></div>
         <div class="fn"><div class="sig">pub fn Identity::unwrap(Self, stanza~ : @spec.Stanza) -&gt; <span class="r">Bytes? raise @spec.Refused</span></div></div>
         <div class="fn"><div class="sig">pub fn Recipient::code(Self) -&gt; <span class="r">String</span></div><div class="d">The written form, <code>age1pq1…</code>.</div></div>
         <div class="fn"><div class="sig">pub fn Recipient::key(Self) -&gt; <span class="r">BytesView</span></div><div class="d">The raw key, for comparing one recipient with another.</div></div>
         <div class="fn"><div class="sig">pub fn Recipient::new(BytesView) -&gt; <span class="r">Self raise @spec.Refused</span></div><div class="d">From the 1216 bytes of a public key.</div></div>
         <div class="fn"><div class="sig">pub fn Recipient::of(StringView) -&gt; <span class="r">Self raise @spec.Refused</span></div><div class="d">From its written form, <code>age1pq1…</code>.</div></div>
+        <div class="fn"><div class="sig">pub fn Recipient::to_string(Self) -&gt; <span class="r">String</span></div></div>
         <div class="fn"><div class="sig">pub fn Recipient::wrap(Self, file_key~ : BytesView, random~ : &amp;@moonseed.Source) -&gt; <span class="r">@spec.Stanza raise @spec.Refused</span></div></div>
       </div>
 
@@ -233,6 +240,7 @@
         <div class="fn"><div class="sig">pub fn Recipient::new(BytesView) -&gt; <span class="r">Self raise @spec.Refused</span></div><div class="d">From the thirty-three bytes of a compressed point.</div><div class="d">A point that is not on the curve is refused here rather than at sealing time: a recipient is a name for a device, and a name that addresses nothing should not survive being read.</div></div>
         <div class="fn"><div class="sig">pub fn Recipient::of(StringView) -&gt; <span class="r">Self raise @spec.Refused</span></div><div class="d">From its written form, <code>age1tag1…</code>.</div></div>
         <div class="fn"><div class="sig">pub fn Recipient::tag(Self, BytesView) -&gt; <span class="r">Bytes</span></div><div class="d">The four-byte tag that names this key in a stanza, for the encapsulation the sender drew.</div><div class="d">Exposed because a device that holds the key can compute it too: a hardware key that answers only when asked is asked once per stanza, and the tag is what lets it answer "not mine" without unwrapping anything.</div></div>
+        <div class="fn"><div class="sig">pub fn Recipient::to_string(Self) -&gt; <span class="r">String</span></div></div>
         <div class="fn"><div class="sig">pub fn Recipient::wrap(Self, file_key~ : BytesView, random~ : &amp;@moonseed.Source) -&gt; <span class="r">@spec.Stanza raise @spec.Refused</span></div></div>
       </div>
 
@@ -252,6 +260,7 @@
         <div class="fn"><div class="sig">pub fn Recipient::new(BytesView) -&gt; <span class="r">Self raise @spec.Refused</span></div><div class="d">From the 1249 bytes of a public key.</div></div>
         <div class="fn"><div class="sig">pub fn Recipient::of(StringView) -&gt; <span class="r">Self raise @spec.Refused</span></div><div class="d">From its written form, <code>age1tagpq1…</code>.</div></div>
         <div class="fn"><div class="sig">pub fn Recipient::tag(Self, BytesView) -&gt; <span class="r">Bytes</span></div><div class="d">The four-byte tag that names this key in a stanza, for the encapsulation the sender drew.</div><div class="d">Only the P-256 half is hashed. The ML-KEM half may be sealed inside the device, unreadable without it, and a tag that cannot be computed without the device would be no use to the reader that has it.</div></div>
+        <div class="fn"><div class="sig">pub fn Recipient::to_string(Self) -&gt; <span class="r">String</span></div></div>
         <div class="fn"><div class="sig">pub fn Recipient::wrap(Self, file_key~ : BytesView, random~ : &amp;@moonseed.Source) -&gt; <span class="r">@spec.Stanza raise @spec.Refused</span></div></div>
       </div>
 <!-- /generated:api -->

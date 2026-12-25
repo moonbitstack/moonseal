@@ -9,6 +9,7 @@ import {
   "moonbitstack/moonseal",
   "moonbitstack/moonseal/spec",
   "moonbitstack/moonbase/base64",
+  "moonbitstack/moonseal/x25519",
   "moonbitstack/moonseal/p256tag",
   "moonbitstack/moonseal/mlkem768p256tag",
   "moonbitstack/mooncrypt/hash/sha2",

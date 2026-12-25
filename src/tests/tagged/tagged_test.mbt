@@ -92,3 +92,33 @@ test "a file addressed to both tagged types opens with either" {
   assert_eq(@moonseal.open(classic, written), b"two kinds of device")
   assert_eq(@moonseal.open(hybrid, written), b"two kinds of device")
 }
+
+///|
+test "parse_recipients and Show roundtrip across x25519, p256tag and mlkem768p256tag" {
+  let x_id = @x25519.Identity::generate(random=pool())
+  let p_id = @p256tag.Identity::from_seed(b"age-plugin-tagtest")
+  let pq_id = @mlkem768p256tag.Identity::from_seed(b"age-plugin-tagtest")
+  let list_text = "# team recipients\n" +
+    x_id.public().to_string() +
+    "\n\n# hardware keys\n" +
+    p_id.public().to_string() +
+    "\n" +
+    pq_id.public().to_string() +
+    "\n"
+  let recipients = @spec.parse_recipients(list_text[:], fn(
+    line,
+  ) -> &@spec.Recipient raise @spec.Refused {
+    if line.has_prefix("age1tagpq1") {
+      (@mlkem768p256tag.Recipient::of(line) : &@spec.Recipient)
+    } else if line.has_prefix("age1tag1") {
+      (@p256tag.Recipient::of(line) : &@spec.Recipient)
+    } else {
+      (@x25519.Recipient::of(line) : &@spec.Recipient)
+    }
+  })
+  assert_eq(recipients.length(), 3)
+  let box = @moonseal.seal(recipients, b"all three open this", random=pool())
+  assert_eq(@moonseal.open([x_id], box), b"all three open this")
+  assert_eq(@moonseal.open([p_id], box), b"all three open this")
+  assert_eq(@moonseal.open([pq_id], box), b"all three open this")
+}

@@ -9,6 +9,10 @@ import {
 // Values
 pub fn draw(&@moonseed.Source, Int32) -> Bytes raise Refused
 
+pub fn parse_identities(StringView, (StringView) -> &Identity raise Refused) -> Array[&Identity] raise Refused
+
+pub fn parse_recipients(StringView, (StringView) -> &Recipient raise Refused) -> Array[&Recipient] raise Refused
+
 pub fn text_key(StringView, hrp~ : String, what~ : String) -> Bytes raise Refused
 
 // Errors

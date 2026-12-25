@@ -65,6 +65,16 @@ pub fn Recipient::code(self : Recipient) -> String {
 }
 
 ///|
+pub fn Recipient::to_string(self : Recipient) -> String {
+  self.code()
+}
+
+///|
+pub impl Show for Recipient with fn output(self, logger) {
+  logger.write_string(self.code())
+}
+
+///|
 /// The raw key, for comparing one recipient with another: the point compressed,
 /// which is what the bech32 string carries.
 pub fn Recipient::key(self : Recipient) -> BytesView {

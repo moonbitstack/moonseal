@@ -60,6 +60,16 @@ pub fn Recipient::code(self : Recipient) -> String {
 }
 
 ///|
+pub fn Recipient::to_string(self : Recipient) -> String {
+  self.code()
+}
+
+///|
+pub impl Show for Recipient with fn output(self, logger) {
+  logger.write_string(self.code())
+}
+
+///|
 /// The raw key, for comparing one recipient with another.
 pub fn Recipient::key(self : Recipient) -> BytesView {
   self.key
@@ -119,6 +129,16 @@ pub fn Identity::of(text : StringView) -> Self raise @spec.Refused {
 /// The written form, uppercase so that it is hard to mistake for a public key.
 pub fn Identity::code(self : Identity) -> String {
   @keytext.encode(identity_hrp, self.seed, kind=Bech32).to_upper()
+}
+
+///|
+pub fn Identity::to_string(self : Identity) -> String {
+  self.code()
+}
+
+///|
+pub impl Show for Identity with fn output(self, logger) {
+  logger.write_string(self.code())
 }
 
 ///|

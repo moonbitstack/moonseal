@@ -109,6 +109,16 @@ pub fn Recipient::code(self : Recipient) -> String {
 }
 
 ///|
+pub fn Recipient::to_string(self : Recipient) -> String {
+  self.code()
+}
+
+///|
+pub impl Show for Recipient with fn output(self, logger) {
+  logger.write_string(self.code())
+}
+
+///|
 /// The four-byte tag that names this key in a stanza.
 pub fn Recipient::fingerprint(self : Recipient) -> String {
   tag_of(self.blob)
