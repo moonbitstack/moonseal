@@ -30,9 +30,9 @@ pub(open) trait Sink {
 ///|
 /// A source over bytes that are already in memory, which is what a caller with a
 /// file in a buffer wants, and what the tests use.
-pub struct BytesSource {
-  priv bytes : Bytes
-  priv mut at : Int32
+struct BytesSource {
+  bytes : Bytes
+  mut at : Int32
 }
 
 ///|
@@ -69,8 +69,8 @@ pub fn drain(source : &Source) -> Bytes raise @spec.Refused {
 
 ///|
 /// A sink over a buffer, for the same reason.
-pub struct BytesSink {
-  priv buffer : @buffer.Buffer
+struct BytesSink {
+  buffer : @buffer.Buffer
 }
 
 ///|

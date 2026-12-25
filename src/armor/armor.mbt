@@ -64,8 +64,8 @@ pub fn decode(text : StringView) -> Bytes raise @spec.Refused {
 ///|
 /// A block written a piece at a time, so that a file larger than memory can be
 /// armored.
-pub struct Encoder {
-  priv pending : @buffer.Buffer
+struct Encoder {
+  pending : @buffer.Buffer
 }
 
 ///|
@@ -110,7 +110,7 @@ pub fn Encoder::finish(self : Encoder) -> String {
 
 ///|
 /// Where a decoder is in the block.
-enum Place {
+priv enum Place {
   Leading
   Body
   AfterShortLine
@@ -119,11 +119,11 @@ enum Place {
 
 ///|
 /// A block read a piece at a time.
-pub struct Decoder {
-  priv mut place : Place
-  priv line : @buffer.Buffer
-  priv out : @buffer.Buffer
-  priv mut at : Int32
+struct Decoder {
+  mut place : Place
+  line : @buffer.Buffer
+  out : @buffer.Buffer
+  mut at : Int32
 }
 
 ///|

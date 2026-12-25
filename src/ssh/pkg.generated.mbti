@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "moonbitstack/moonseal/ssh"
 
 import {
@@ -12,9 +12,7 @@ pub let min_rsa_bits : Int32
 // Errors
 
 // Types and methods
-pub struct Identity {
-  // private fields
-}
+type Identity
 pub fn Identity::blob(Self) -> BytesView
 pub fn Identity::kind(Self) -> String
 pub fn Identity::of(StringView) -> Self raise @spec.Refused
@@ -22,9 +20,7 @@ pub fn Identity::public(Self) -> Recipient
 pub fn Identity::unwrap(Self, stanza~ : @spec.Stanza) -> Bytes? raise @spec.Refused
 pub impl @spec.Identity for Identity
 
-pub struct Recipient {
-  // private fields
-}
+type Recipient
 pub fn Recipient::blob(Self) -> BytesView
 pub fn Recipient::code(Self) -> String
 pub fn Recipient::fingerprint(Self) -> String

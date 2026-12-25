@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "moonbitstack/moonseal"
 
 import {
@@ -28,17 +28,13 @@ pub fn seal_stream_armored(&Sink, Array[&@spec.Recipient], &Source, random~ : &@
 // Errors
 
 // Types and methods
-pub struct BytesSink {
-  // private fields
-}
+type BytesSink
 pub fn BytesSink::bytes(Self) -> Bytes
 pub fn BytesSink::new() -> Self
 pub fn BytesSink::write(Self, bytes~ : BytesView) -> Unit raise @spec.Refused
 pub impl Sink for BytesSink
 
-pub struct BytesSource {
-  // private fields
-}
+type BytesSource
 pub fn BytesSource::new(BytesView) -> Self
 pub fn BytesSource::read(Self, limit~ : Int32) -> Bytes raise @spec.Refused
 pub impl Source for BytesSource

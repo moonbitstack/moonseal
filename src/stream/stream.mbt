@@ -54,10 +54,10 @@ fn step(counter : FixedArray[Byte]) -> Unit {
 
 ///|
 /// A payload writer: holds the key, and remembers which chunk comes next.
-pub struct Sealer {
-  priv key : Bytes
-  priv counter : FixedArray[Byte]
-  priv mut chunks : Int32
+struct Sealer {
+  key : Bytes
+  counter : FixedArray[Byte]
+  mut chunks : Int32
 }
 
 ///|
@@ -95,12 +95,12 @@ pub fn Sealer::chunk(self : Sealer, plain~ : BytesView, last~ : Bool) -> Bytes {
 ///|
 /// A payload reader: holds the key, and checks that chunks arrive in order and
 /// that the last one says it is the last.
-pub struct Opener {
-  priv key : Bytes
-  priv counter : FixedArray[Byte]
-  priv mut chunks : Int32
-  priv mut consumed : Int32
-  priv mut last : Bool
+struct Opener {
+  key : Bytes
+  counter : FixedArray[Byte]
+  mut chunks : Int32
+  mut consumed : Int32
+  mut last : Bool
 }
 
 ///|

@@ -31,10 +31,10 @@ priv enum Target {
 
 ///|
 /// A public key, as the thing you seal to.
-pub struct Recipient {
-  priv kind : String
-  priv blob : Bytes
-  priv target : Target
+struct Recipient {
+  kind : String
+  blob : Bytes
+  target : Target
 }
 
 ///|
@@ -159,10 +159,10 @@ priv enum Secret {
 
 ///|
 /// A secret key, as the thing that opens a file.
-pub struct Identity {
-  priv kind : String
-  priv blob : Bytes
-  priv secret : Secret
+struct Identity {
+  kind : String
+  blob : Bytes
+  secret : Secret
 }
 
 ///|

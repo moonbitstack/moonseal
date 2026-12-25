@@ -25,10 +25,10 @@ let mac_size : Int32 = 32
 /// bytes on the wire. Re-rendering them would be right only for canonical input,
 /// and being wrong about which input is canonical is how a file that parsed
 /// yesterday stops opening today.
-pub struct Header {
-  priv stanzas : Array[@spec.Stanza]
-  priv mac : Bytes
-  priv prefix : Bytes
+struct Header {
+  stanzas : Array[@spec.Stanza]
+  mac : Bytes
+  prefix : Bytes
 }
 
 ///|

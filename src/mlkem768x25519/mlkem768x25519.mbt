@@ -25,8 +25,8 @@ let identity_hrp : String = "age-secret-key-pq-"
 ///|
 /// A public key: an ML-KEM-768 encapsulation key and an X25519 public key, as
 /// the one 1216-byte string the hybrid KEM takes.
-pub struct Recipient {
-  priv key : Bytes
+struct Recipient {
+  key : Bytes
 }
 
 ///|
@@ -82,8 +82,8 @@ pub extend Recipient with @spec.Recipient::{wrap}
 
 ///|
 /// A secret key: the seed both halves are expanded from.
-pub struct Identity {
-  priv seed : Bytes
+struct Identity {
+  seed : Bytes
 }
 
 ///|

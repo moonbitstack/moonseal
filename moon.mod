@@ -1,6 +1,6 @@
 name = "moonbitstack/moonseal"
 
-version = "0.3.0"
+version = "0.3.1"
 
 readme = "README.md"
 
@@ -63,7 +63,7 @@ description = "File and message encryption for MoonBit, for one or several recip
 source = "src"
 
 import {
-  "moonbitstack/mooncrypt@0.5.5",
-  "moonbitstack/moonseed@0.2.2",
-  "moonbitstack/moonbase@0.6.0",
+  "moonbitstack/mooncrypt@0.7.1",
+  "moonbitstack/moonseed@0.3.0",
+  "moonbitstack/moonbase@0.7.0",
 }

@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "moonbitstack/moonseal/stream"
 
 import {
@@ -17,17 +17,13 @@ pub let tag : Int32
 // Errors
 
 // Types and methods
-pub struct Opener {
-  // private fields
-}
+type Opener
 pub fn Opener::chunk(Self, cipher~ : BytesView, last~ : Bool) -> Bytes raise @spec.Refused
 pub fn Opener::chunks(Self) -> Int32
 pub fn Opener::done(Self) -> Bool
 pub fn Opener::new(key~ : BytesView) -> Self raise @spec.Refused
 
-pub struct Sealer {
-  // private fields
-}
+type Sealer
 pub fn Sealer::chunk(Self, plain~ : BytesView, last~ : Bool) -> Bytes
 pub fn Sealer::chunks(Self) -> Int32
 pub fn Sealer::new(key~ : BytesView) -> Self raise @spec.Refused

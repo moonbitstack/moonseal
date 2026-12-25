@@ -32,9 +32,9 @@ let hrp : String = "age1tag"
 /// is what HPKE hashes into its key schedule. A recipient is read once and used
 /// once per file, so the change of shape happens at the door rather than in the
 /// middle of sealing.
-pub struct Recipient {
-  priv key : Bytes
-  priv point : Bytes
+struct Recipient {
+  key : Bytes
+  point : Bytes
 }
 
 ///|
@@ -118,8 +118,8 @@ pub extend Recipient with @spec.Recipient::{wrap}
 /// public half of something that lives in hardware — so there is no `code` and
 /// no `of`. Where the scalar is kept, and how it is named, are the plugin's
 /// business; this type is the arithmetic.
-pub struct Identity {
-  priv scalar : Bytes
+struct Identity {
+  scalar : Bytes
 }
 
 ///|

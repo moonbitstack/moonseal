@@ -23,8 +23,8 @@ let identity_hrp : String = "AGE-SECRET-KEY-"
 
 ///|
 /// A public key, as the thing you seal to.
-pub struct Recipient {
-  priv key : Bytes
+struct Recipient {
+  key : Bytes
 }
 
 ///|
@@ -82,8 +82,8 @@ pub extend Recipient with @spec.Recipient::{wrap}
 
 ///|
 /// A secret key.
-pub struct Identity {
-  priv scalar : Bytes
+struct Identity {
+  scalar : Bytes
 }
 
 ///|

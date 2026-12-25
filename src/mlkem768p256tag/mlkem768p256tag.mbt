@@ -35,8 +35,8 @@ let point_at : Int32 = 1184
 ///|
 /// A public key: an ML-KEM-768 encapsulation key and a P-256 point, as one
 /// 1249-byte string, which is the shape the hybrid KEM takes.
-pub struct Recipient {
-  priv key : Bytes
+struct Recipient {
+  key : Bytes
 }
 
 ///|
@@ -113,8 +113,8 @@ pub extend Recipient with @spec.Recipient::{wrap}
 /// As with the plain tagged type, the format defines no written form for it. A
 /// device that keeps a seed of its own and expands it the way HPKE does has an
 /// identity here without inventing an encoding.
-pub struct Identity {
-  priv seed : Bytes
+struct Identity {
+  seed : Bytes
 }
 
 ///|

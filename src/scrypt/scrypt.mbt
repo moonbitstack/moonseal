@@ -32,9 +32,9 @@ let body_size : Int32 = 32
 
 ///|
 /// A passphrase, from the encrypting side.
-pub struct Recipient {
-  priv passphrase : Bytes
-  priv log_n : Int32
+struct Recipient {
+  passphrase : Bytes
+  log_n : Int32
 }
 
 ///|
@@ -75,9 +75,9 @@ pub impl @spec.Recipient for Recipient with fn wrap(self, file_key~, random~) {
 
 ///|
 /// A passphrase, from the decrypting side.
-pub struct Identity {
-  priv passphrase : Bytes
-  priv ceiling : Int32
+struct Identity {
+  passphrase : Bytes
+  ceiling : Int32
 }
 
 ///|

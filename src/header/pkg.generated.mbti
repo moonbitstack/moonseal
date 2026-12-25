@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "moonbitstack/moonseal/header"
 
 import {
@@ -13,9 +13,7 @@ pub let version : String
 // Errors
 
 // Types and methods
-pub struct Header {
-  // private fields
-}
+type Header
 pub fn Header::decode(BytesView) -> (Self, Int32) raise @spec.Refused
 pub fn Header::encode(Self, file_key~ : BytesView) -> Bytes
 pub fn Header::new(Array[@spec.Stanza]) -> Self raise @spec.Refused

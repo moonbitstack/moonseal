@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "moonbitstack/moonseal/x25519"
 
 import {
@@ -12,9 +12,7 @@ pub let size : Int32
 // Errors
 
 // Types and methods
-pub struct Identity {
-  // private fields
-}
+type Identity
 pub fn Identity::code(Self) -> String
 pub fn Identity::generate(random~ : &@moonseed.Source) -> Self raise @spec.Refused
 pub fn Identity::new(BytesView) -> Self raise @spec.Refused
@@ -23,9 +21,7 @@ pub fn Identity::public(Self) -> Recipient
 pub fn Identity::unwrap(Self, stanza~ : @spec.Stanza) -> Bytes? raise @spec.Refused
 pub impl @spec.Identity for Identity
 
-pub struct Recipient {
-  // private fields
-}
+type Recipient
 pub fn Recipient::code(Self) -> String
 pub fn Recipient::key(Self) -> BytesView
 pub fn Recipient::new(BytesView) -> Self raise @spec.Refused
