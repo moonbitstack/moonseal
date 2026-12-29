@@ -168,12 +168,20 @@ fn Reader::take(self : Reader, len~ : Int32) -> Bytes {
 /// no stanza body can be confused for: a body line is base64, and `-` is not in
 /// that alphabet.
 fn read_header(reader : Reader) -> Bytes raise @spec.Refused {
-  let mut want = 256
+  read_header_limit(reader, @header.limit)
+}
+
+///|
+fn read_header_limit(
+  reader : Reader,
+  max_bytes : Int32,
+) -> Bytes raise @spec.Refused {
+  let mut want = if max_bytes < 256 { max_bytes } else { 256 }
   while true {
     reader.fill(want~)
     let view = reader.view()
-    if view.length() > @header.limit {
-      raise @spec.Refused::Limit(want=@header.limit, got=view.length())
+    if view.length() > max_bytes {
+      raise @spec.Refused::Limit(want=max_bytes, got=view.length())
     }
     let found = match view.find(b"\n--- ") {
       Some(mark) => view.clamped_view(start=mark + 1).find(b"\n")

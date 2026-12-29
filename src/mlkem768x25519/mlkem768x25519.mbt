@@ -11,6 +11,10 @@ pub let size : Int32 = 32
 let kind : String = "mlkem768x25519"
 
 ///|
+/// HPKE KEM identifier for MLKEM768-X25519 (X-Wing).
+let kem_id : Int32 = 0x647a
+
+///|
 /// The context string HPKE is keyed with, which keeps a ciphertext made here
 /// from being read under some other use of the same KEM.
 let info : Bytes = b"age-encryption.org/mlkem768x25519"
@@ -32,11 +36,8 @@ struct Recipient {
 ///|
 /// From the 1216 bytes of a public key.
 pub fn Recipient::new(key : BytesView) -> Self raise @spec.Refused {
-  if key.length() != @hpke.public_size(@hpke.XWing) {
-    raise @spec.Refused::Key(
-      want=@hpke.public_size(@hpke.XWing),
-      got=key.length(),
-    )
+  if key.length() != @hybrid.xwing_public_size {
+    raise @spec.Refused::Key(want=@hybrid.xwing_public_size, got=key.length())
   }
   { key: key.to_owned(), }
 }
@@ -79,11 +80,19 @@ pub fn Recipient::key(self : Recipient) -> BytesView {
 /// The encrypting side: one encapsulation, and the file key sealed under the
 /// secret it produced.
 pub impl @spec.Recipient for Recipient with fn wrap(self, file_key~, random~) {
-  let sent = @hpke.encapsulate(@hpke.XWing, self.key[:], random)
+  let pk = @hybrid.XWingPublic::new(self.key[:]) catch {
+    _ => raise @spec.Refused::Stanza(want="an ML-KEM-768+X25519 public key")
+  }
+  // Preserve age's draw order: ML-KEM message first, then X25519 scalar.
+  let message = @spec.draw(random, 32)
+  let scalar = @spec.draw(random, 32)
+  let (enc, shared) = pk.encapsulate_with(scalar, message) catch {
+    _ => raise @spec.Refused::Stanza(want="a valid ML-KEM-768+X25519 exchange")
+  }
   @spec.Stanza::new(
     kind~,
-    args=[@base64.encode(sent.enc, padding=false)],
-    body=@hpke.seal(@hpke.XWing, sent.shared, info, file_key),
+    args=[@base64.encode(enc, padding=false)],
+    body=@crypt.hpke_seal(kem_id, shared, info, file_key),
   )
 }
 
@@ -93,7 +102,7 @@ pub extend Recipient with @spec.Recipient::{wrap}
 ///|
 /// A secret key: the seed both halves are expanded from.
 struct Identity {
-  seed : Bytes
+  seed : FixedArray[Byte]
 }
 
 ///|
@@ -101,7 +110,7 @@ struct Identity {
 pub fn Identity::generate(
   random~ : &@moonseed.Source,
 ) -> Self raise @spec.Refused {
-  { seed: @spec.draw(random, size), }
+  { seed: @crypt.mut_bytes(@spec.draw(random, size)), }
 }
 
 ///|
@@ -110,7 +119,7 @@ pub fn Identity::new(seed : BytesView) -> Self raise @spec.Refused {
   if seed.length() != size {
     raise @spec.Refused::Key(want=size, got=seed.length())
   }
-  { seed: seed.to_owned(), }
+  { seed: @crypt.mut_bytes(seed), }
 }
 
 ///|
@@ -128,7 +137,7 @@ pub fn Identity::of(text : StringView) -> Self raise @spec.Refused {
 ///|
 /// The written form, uppercase so that it is hard to mistake for a public key.
 pub fn Identity::code(self : Identity) -> String {
-  @keytext.encode(identity_hrp, self.seed, kind=Bech32).to_upper()
+  @keytext.encode(identity_hrp, @crypt.bytes_of(self.seed), kind=Bech32).to_upper()
 }
 
 ///|
@@ -142,13 +151,29 @@ pub impl Show for Identity with fn output(self, logger) {
 }
 
 ///|
+/// Overwrite this identity's secret seed bytes with zeroes.
+pub fn Identity::wipe(self : Identity) -> Unit {
+  @crypt.wipe_bytes(self.seed)
+}
+
+///|
+/// Run `f` with `identity`, wiping its secret seed before returning or raising.
+pub fn[T] with_identity(
+  identity : Identity,
+  f : (Identity) -> T raise @spec.Refused,
+) -> T raise @spec.Refused {
+  defer identity.wipe()
+  f(identity)
+}
+
+///|
 /// The public half, which is what a sender needs.
 pub fn Identity::public(self : Identity) -> Recipient {
-  {
-    key: @hpke.public_of(@hpke.XWing, self.seed[:]) catch {
-      _ => abort("mlkem768x25519: a 32-byte seed always has a public key")
-    },
+  let seed = @crypt.bytes_of(self.seed)
+  let sk = @hybrid.XWingPrivate::from_seed(seed[:]) catch {
+    _ => abort("mlkem768x25519: a 32-byte seed always has a public key")
   }
+  { key: sk.public_key().bytes(), }
 }
 
 ///|
@@ -167,14 +192,20 @@ pub impl @spec.Identity for Identity with fn unwrap(self, stanza~) {
   let enc = @base64.decode(stanza.args[0], padding=false, strict=true) catch {
     _ => raise @spec.Refused::Stanza(want="a base64 encapsulation")
   }
-  guard enc.length() == @hpke.enc_size(@hpke.XWing) else {
+  guard enc.length() == @hybrid.xwing_ciphertext_size else {
     raise @spec.Refused::Stanza(want="a 1120-byte encapsulation")
   }
   guard stanza.body.length() == 32 else {
     raise @spec.Refused::Stanza(want="a 32-byte body")
   }
-  let shared = @hpke.decapsulate(@hpke.XWing, self.seed[:], enc)
-  return @hpke.open(@hpke.XWing, shared, info, stanza.body[:])
+  let seed = @crypt.bytes_of(self.seed)
+  let sk = @hybrid.XWingPrivate::from_seed(seed[:]) catch {
+    _ => raise @spec.Refused::Stanza(want="a valid ML-KEM-768+X25519 seed")
+  }
+  let shared = sk.decapsulate(enc) catch {
+    _ => raise @spec.Refused::Stanza(want="a valid ML-KEM-768+X25519 exchange")
+  }
+  return @crypt.hpke_open(kem_id, shared, info, stanza.body[:])
 }
 
 ///|

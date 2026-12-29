@@ -19,17 +19,21 @@
 import {
   "moonbitlang/core/buffer",
   "moonbitlang/core/encoding/utf8",
+  "moonbitstack/moonknob",
   "moonbitstack/moonseal/armor",
   "moonbitstack/moonseal/header",
   "moonbitstack/moonseal/spec",
   "moonbitstack/moonseal/stream",
   "moonbitstack/moonseed",
+  "moonbitstack/moonvar/slice",
 }
 
 import {
   "moonbitlang/core/encoding/utf8",
   "moonbitstack/moonseal/header",
+  "moonbitstack/moonseal/spec",
   "moonbitstack/moonseal/stream",
   "moonbitstack/moonseal/x25519",
   "moonbitstack/moonseed",
+  "moonbitstack/moonvar/slice",
 } for "test"

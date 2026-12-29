@@ -2,20 +2,35 @@
 package "moonbitstack/moonseal"
 
 import {
+  "moonbitlang/core/debug",
+  "moonbitstack/moonknob",
   "moonbitstack/moonseal/spec",
   "moonbitstack/moonseed",
+  "moonbitstack/moonvar/slice",
 }
 
 // Values
 pub fn drain(&Source) -> Bytes raise @spec.Refused
 
+pub fn inspect(BytesView) -> ContainerInfo raise @spec.Refused
+
+pub let limits : Limits
+
 pub fn open(Array[&@spec.Identity], BytesView) -> Bytes raise @spec.Refused
 
 pub fn open_armored(Array[&@spec.Identity], StringView) -> Bytes raise @spec.Refused
 
+pub fn open_range(&@slice.ByteSource, Array[&@spec.Identity], offset~ : Int64, len~ : Int32) -> Bytes raise @spec.Refused
+
 pub fn open_stream(&Sink, Array[&@spec.Identity], &Source) -> Unit raise @spec.Refused
 
 pub fn open_stream_armored(&Sink, Array[&@spec.Identity], &Source) -> Unit raise @spec.Refused
+
+pub fn open_stream_with(&Sink, Array[&@spec.Identity], &Source, opts? : Limits, max_header_bytes? : Int32, max_stanzas? : Int32, max_scrypt_log_n? : Int32, max_payload_bytes? : Int32) -> Unit raise @spec.Refused
+
+pub fn open_with(Array[&@spec.Identity], BytesView, opts? : Limits, max_header_bytes? : Int32, max_stanzas? : Int32, max_scrypt_log_n? : Int32, max_payload_bytes? : Int32) -> Bytes raise @spec.Refused
+
+pub fn resolve_limits(opts? : Limits, max_header_bytes? : Int32, max_stanzas? : Int32, max_scrypt_log_n? : Int32, max_payload_bytes? : Int32) -> Limits
 
 pub fn seal(Array[&@spec.Recipient], BytesView, random~ : &@moonseed.Source) -> Bytes raise @spec.Refused
 
@@ -38,6 +53,29 @@ type BytesSource
 pub fn BytesSource::new(BytesView) -> Self
 pub fn BytesSource::read(Self, limit~ : Int32) -> Bytes raise @spec.Refused
 pub impl Source for BytesSource
+
+#derive(Eq, @debug.Debug)
+pub(all) struct ContainerInfo {
+  version : String
+  header_bytes : Int32
+  stanza_kinds : Array[String]
+  armored : Bool
+}
+pub fn ContainerInfo::equal(Self, Self) -> Bool
+pub fn ContainerInfo::not_equal(Self, Self) -> Bool
+pub fn ContainerInfo::to_repr(Self) -> @debug.Repr
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Limits {
+  max_header_bytes : Int32
+  max_stanzas : Int32
+  max_scrypt_log_n : Int32
+  max_payload_bytes : Int32
+}
+pub fn Limits::equal(Self, Self) -> Bool
+pub fn Limits::not_equal(Self, Self) -> Bool
+pub fn Limits::to_repr(Self) -> @debug.Repr
+pub impl @moonknob.Mergeable for Limits
 
 // Type aliases
 

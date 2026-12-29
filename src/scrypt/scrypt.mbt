@@ -76,7 +76,7 @@ pub impl @spec.Recipient for Recipient with fn wrap(self, file_key~, random~) {
 ///|
 /// A passphrase, from the decrypting side.
 struct Identity {
-  passphrase : Bytes
+  passphrase : FixedArray[Byte]
   ceiling : Int32
 }
 
@@ -89,7 +89,23 @@ pub fn Identity::new(passphrase : StringView, max_log_n? : Int32) -> Self {
     None => limit
   }
   check_log_n(ceiling)
-  { passphrase: @utf8.encode(passphrase), ceiling, }
+  { passphrase: @crypt.mut_bytes(@utf8.encode(passphrase)), ceiling, }
+}
+
+///|
+/// Overwrite this identity's passphrase bytes with zeroes.
+pub fn Identity::wipe(self : Identity) -> Unit {
+  @crypt.wipe_bytes(self.passphrase)
+}
+
+///|
+/// Run `f` with `identity`, wiping its passphrase before returning or raising.
+pub fn[T] with_identity(
+  identity : Identity,
+  f : (Identity) -> T raise @spec.Refused,
+) -> T raise @spec.Refused {
+  defer identity.wipe()
+  f(identity)
 }
 
 ///|
@@ -115,7 +131,7 @@ pub impl @spec.Identity for Identity with fn unwrap(self, stanza~) {
     raise @spec.Refused::Stanza(want="a 16-byte salt")
   }
   let log_n = work_factor(stanza.args[1], ceiling=self.ceiling)
-  let key = stretch(self.passphrase, salt, log_n)
+  let key = stretch(@crypt.bytes_of(self.passphrase), salt, log_n)
   return @crypt.open(key, zeros(), stanza.body[:])
 }
 

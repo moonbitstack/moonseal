@@ -2,19 +2,29 @@
 package "moonbitstack/moonseal/internal/crypt"
 
 // Values
+pub fn bytes_of(FixedArray[Byte]) -> Bytes
+
 pub fn eq(BytesView, BytesView) -> Bool
 
 pub fn hkdf(BytesView, BytesView, BytesView, len~ : Int32) -> Bytes
 
 pub fn hmac(BytesView, BytesView) -> Bytes
 
+pub fn hpke_open(Int32, BytesView, BytesView, BytesView) -> Bytes?
+
+pub fn hpke_seal(Int32, BytesView, BytesView, BytesView) -> Bytes
+
 pub let key_size : Int32
+
+pub fn mut_bytes(BytesView) -> FixedArray[Byte]
 
 pub fn open(BytesView, BytesView, BytesView) -> Bytes?
 
 pub fn seal(BytesView, BytesView, BytesView) -> Bytes
 
 pub let tag_size : Int32
+
+pub fn wipe_bytes(FixedArray[Byte]) -> Unit
 
 pub fn x25519_public(BytesView) -> Bytes?
 

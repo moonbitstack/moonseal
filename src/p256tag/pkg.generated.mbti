@@ -11,6 +11,8 @@ pub let point_size : Int32
 
 pub let size : Int32
 
+pub fn[T] with_identity(Identity, (Identity) -> T raise @spec.Refused) -> T raise @spec.Refused
+
 // Errors
 
 // Types and methods
@@ -21,6 +23,7 @@ pub fn Identity::key(Self) -> BytesView
 pub fn Identity::new(BytesView) -> Self raise @spec.Refused
 pub fn Identity::public(Self) -> Recipient
 pub fn Identity::unwrap(Self, stanza~ : @spec.Stanza) -> Bytes? raise @spec.Refused
+pub fn Identity::wipe(Self) -> Unit
 pub impl @spec.Identity for Identity
 
 type Recipient

@@ -9,6 +9,8 @@ import {
 // Values
 pub let size : Int32
 
+pub fn[T] with_identity(Identity, (Identity) -> T raise @spec.Refused) -> T raise @spec.Refused
+
 // Errors
 
 // Types and methods
@@ -20,6 +22,7 @@ pub fn Identity::of(StringView) -> Self raise @spec.Refused
 pub fn Identity::public(Self) -> Recipient
 pub fn Identity::to_string(Self) -> String
 pub fn Identity::unwrap(Self, stanza~ : @spec.Stanza) -> Bytes? raise @spec.Refused
+pub fn Identity::wipe(Self) -> Unit
 pub impl Show for Identity
 pub impl @spec.Identity for Identity
 

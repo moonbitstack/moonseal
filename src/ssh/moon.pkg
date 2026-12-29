@@ -29,13 +29,22 @@ import {
   "moonbitstack/moonbase/base64",
   "moonbitstack/moonseal/internal/crypt",
   "moonbitstack/moonseal/spec",
+  "moonbitstack/mooncrypt/cipher/aes",
+  "moonbitstack/mooncrypt/cipher/chacha20",
+  "moonbitstack/mooncrypt/cipher/mode",
   "moonbitstack/mooncrypt/hash/sha2",
   "moonbitstack/mooncrypt/key",
+  "moonbitstack/mooncrypt/mac/poly1305",
   "moonbitstack/mooncrypt/rsa",
   "moonbitstack/moonseed",
 }
 
 import {
+  "moonbitlang/core/buffer",
+  "moonbitstack/moonbase/base64",
+  "moonbitstack/mooncrypt/cipher/aes",
+  "moonbitstack/mooncrypt/cipher/mode",
+  "moonbitstack/mooncrypt/sign/ed25519",
   "moonbitstack/moonseal",
   "moonbitstack/moonseal/spec",
   "moonbitstack/moonseal/x25519",

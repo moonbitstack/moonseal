@@ -1,0 +1,50 @@
+// Generated file, DON'T EDIT IT
+package "moonbitstack/moonseal/minisign"
+
+import {
+  "moonbitstack/moonseal",
+  "moonbitstack/moonseal/spec",
+  "moonbitstack/moonseed",
+}
+
+// Values
+pub fn sign(SecretKey, BytesView, prehashed? : Bool, untrusted_comment? : String, trusted_comment? : String) -> Signature
+
+pub fn sign_stream(SecretKey, &@moonseal.Source, untrusted_comment? : String, trusted_comment? : String) -> Signature raise @spec.Refused
+
+pub fn verify(PublicKey, Signature, BytesView) -> Bool
+
+pub fn verify_stream(PublicKey, Signature, &@moonseal.Source) -> Bool raise @spec.Refused
+
+pub fn[T] with_secret(SecretKey, (SecretKey) -> T raise @spec.Refused) -> T raise @spec.Refused
+
+// Errors
+
+// Types and methods
+type PublicKey
+pub fn PublicKey::code(Self) -> String
+pub fn PublicKey::comment(Self) -> String
+pub fn PublicKey::key_id(Self) -> BytesView
+pub fn PublicKey::of(StringView) -> Self raise @spec.Refused
+pub impl Show for PublicKey
+
+type SecretKey
+pub fn SecretKey::decrypt(StringView, StringView) -> Self raise @spec.Refused
+pub fn SecretKey::encrypt(Self, StringView, random~ : &@moonseed.Source, log_n? : Int32, comment? : String) -> String raise @spec.Refused
+pub fn SecretKey::generate(random~ : &@moonseed.Source) -> Self raise @spec.Refused
+pub fn SecretKey::key_id(Self) -> BytesView
+pub fn SecretKey::public(Self, comment? : String) -> PublicKey
+pub fn SecretKey::wipe(Self) -> Unit
+
+type Signature
+pub fn Signature::code(Self) -> String
+pub fn Signature::key_id(Self) -> BytesView
+pub fn Signature::of(StringView) -> Self raise @spec.Refused
+pub fn Signature::prehashed(Self) -> Bool
+pub fn Signature::trusted_comment(Self) -> String
+pub fn Signature::untrusted_comment(Self) -> String
+pub impl Show for Signature
+
+// Type aliases
+
+// Traits

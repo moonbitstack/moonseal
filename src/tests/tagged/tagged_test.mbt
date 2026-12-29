@@ -19,9 +19,7 @@ fn readers() -> (Array[&@spec.Identity], Array[&@spec.Identity]) {
     error => abort("the tagged identity does not derive: \{error}")
   }
   classic.push(scalar)
-  let seed = @mlkem768p256tag.Identity::from_seed(b"age-plugin-tagtest") catch {
-    error => abort("the hybrid tagged identity does not derive: \{error}")
-  }
+  let seed = @mlkem768p256tag.Identity::from_seed(b"age-plugin-tagtest")
   hybrid.push(seed)
   (classic, hybrid)
 }
@@ -78,9 +76,7 @@ test "a file addressed to both tagged types opens with either" {
   let first = @p256tag.Identity::from_seed(b"age-plugin-tagtest") catch {
     _ => abort("no identity")
   }
-  let second = @mlkem768p256tag.Identity::from_seed(b"age-plugin-tagtest") catch {
-    _ => abort("no identity")
-  }
+  let second = @mlkem768p256tag.Identity::from_seed(b"age-plugin-tagtest")
   let recipients : Array[&@spec.Recipient] = [first.public(), second.public()]
   let written = @moonseal.seal(
     recipients,

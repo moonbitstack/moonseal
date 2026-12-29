@@ -1,0 +1,13 @@
+// C2SP `age-plugin-v1` Sans-I/O stanza state machine.
+//
+// https://c2sp.org/age-plugin
+import {
+  "moonbitlang/core/buffer",
+  "moonbitlang/core/encoding/utf8",
+  "moonbitstack/moonbase/base64",
+  "moonbitstack/moonseal/spec",
+}
+
+import {
+  "moonbitstack/moonseal/spec",
+} for "test"

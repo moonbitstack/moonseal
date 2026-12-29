@@ -11,12 +11,15 @@ pub let default_log_n : Int32
 
 pub let max_log_n : Int32
 
+pub fn[T] with_identity(Identity, (Identity) -> T raise @spec.Refused) -> T raise @spec.Refused
+
 // Errors
 
 // Types and methods
 type Identity
 pub fn Identity::new(StringView, max_log_n? : Int32) -> Self
 pub fn Identity::unwrap(Self, stanza~ : @spec.Stanza) -> Bytes? raise @spec.Refused
+pub fn Identity::wipe(Self) -> Unit
 pub impl @spec.Identity for Identity
 
 type Recipient

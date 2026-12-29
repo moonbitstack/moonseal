@@ -93,7 +93,7 @@ pub extend Recipient with @spec.Recipient::{wrap}
 ///|
 /// A secret key.
 struct Identity {
-  scalar : Bytes
+  scalar : FixedArray[Byte]
 }
 
 ///|
@@ -102,7 +102,7 @@ struct Identity {
 pub fn Identity::generate(
   random~ : &@moonseed.Source,
 ) -> Self raise @spec.Refused {
-  { scalar: @spec.draw(random, size), }
+  { scalar: @crypt.mut_bytes(@spec.draw(random, size)), }
 }
 
 ///|
@@ -111,7 +111,7 @@ pub fn Identity::new(scalar : BytesView) -> Self raise @spec.Refused {
   if scalar.length() != size {
     raise @spec.Refused::Stanza(want="a 32-byte X25519 secret key")
   }
-  { scalar: scalar.to_owned(), }
+  { scalar: @crypt.mut_bytes(scalar), }
 }
 
 ///|
@@ -130,7 +130,27 @@ pub fn Identity::of(text : StringView) -> Self raise @spec.Refused {
 /// The written form, `AGE-SECRET-KEY-1…`. Uppercase, which is how bech32 spells a
 /// secret so that it is hard to mistake for a public one.
 pub fn Identity::code(self : Identity) -> String {
-  @keytext.encode(identity_hrp.to_lower(), self.scalar, kind=Bech32).to_upper()
+  @keytext.encode(
+    identity_hrp.to_lower(),
+    @crypt.bytes_of(self.scalar),
+    kind=Bech32,
+  ).to_upper()
+}
+
+///|
+/// Overwrite this identity's secret scalar bytes with zeroes.
+pub fn Identity::wipe(self : Identity) -> Unit {
+  @crypt.wipe_bytes(self.scalar)
+}
+
+///|
+/// Run `f` with `identity`, wiping its secret scalar before returning or raising.
+pub fn[T] with_identity(
+  identity : Identity,
+  f : (Identity) -> T raise @spec.Refused,
+) -> T raise @spec.Refused {
+  defer identity.wipe()
+  f(identity)
 }
 
 ///|
@@ -146,8 +166,9 @@ pub impl Show for Identity with fn output(self, logger) {
 ///|
 /// The public half, which is what a sender needs.
 pub fn Identity::public(self : Identity) -> Recipient {
+  let raw = @crypt.bytes_of(self.scalar)
   {
-    key: match @crypt.x25519_public(self.scalar[:]) {
+    key: match @crypt.x25519_public(raw[:]) {
       Some(key) => key
       None => abort("x25519: a 32-byte scalar always has a public key")
     },
@@ -175,7 +196,8 @@ pub impl @spec.Identity for Identity with fn unwrap(self, stanza~) {
   guard share.length() == size else {
     raise @spec.Refused::Stanza(want="a 32-byte share")
   }
-  let shared = match @crypt.x25519_shared(self.scalar[:], share) {
+  let raw = @crypt.bytes_of(self.scalar)
+  let shared = match @crypt.x25519_shared(raw[:], share) {
     Some(shared) => shared
     None =>
       raise @spec.Refused::Stanza(want="a share that is not a low-order point")

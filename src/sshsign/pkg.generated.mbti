@@ -1,0 +1,40 @@
+// Generated file, DON'T EDIT IT
+package "moonbitstack/moonseal/sshsign"
+
+import {
+  "moonbitstack/moonseal",
+  "moonbitstack/moonseal/spec",
+}
+
+// Values
+pub fn sign(BytesView, BytesView, ns~ : String, hash_alg? : String) -> SshSig raise @spec.Refused
+
+pub fn sign_stream(BytesView, &@moonseal.Source, ns~ : String, hash_alg? : String) -> SshSig raise @spec.Refused
+
+pub fn verify(SshSig, BytesView, ns~ : String, public_blob? : BytesView) -> Bool
+
+pub fn verify_allowed_signers(SshSig, BytesView, Array[AllowedSigner], principal~ : String, ns~ : String) -> Bool
+
+pub fn verify_stream(SshSig, &@moonseal.Source, ns~ : String, public_blob? : BytesView) -> Bool raise @spec.Refused
+
+// Errors
+
+// Types and methods
+pub(all) struct AllowedSigner {
+  principal : String
+  namespaces : Array[String]
+  public_blob : Bytes
+}
+
+type SshSig
+pub fn SshSig::decode(StringView) -> Self raise @spec.Refused
+pub fn SshSig::encode(Self) -> String
+pub fn SshSig::hash_alg(Self) -> String
+pub fn SshSig::ns(Self) -> String
+pub fn SshSig::public_blob(Self) -> BytesView
+pub fn SshSig::sig_blob(Self) -> BytesView
+pub impl Show for SshSig
+
+// Type aliases
+
+// Traits

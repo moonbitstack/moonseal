@@ -12,6 +12,8 @@
 // Not here: anything the format does not use, and any decision about which
 // algorithm to use where — that belongs to the packages that call this one.
 import {
+  "moonbitlang/core/buffer",
+  "moonbitlang/core/encoding/utf8",
   "moonbitstack/mooncrypt/aead/chachapoly",
   "moonbitstack/mooncrypt/hash/sha2",
   "moonbitstack/mooncrypt/kdf/hkdf",

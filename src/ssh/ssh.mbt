@@ -163,8 +163,8 @@ pub extend Recipient with @spec.Recipient::{wrap}
 ///|
 /// A secret key, and the public half it was read from.
 priv enum Secret {
-  Ed25519(scalar~ : Bytes, montgomery~ : Bytes)
-  Rsa(key~ : @rsa.PrivateKey, modulus~ : Bytes)
+  Ed25519(scalar~ : FixedArray[Byte], montgomery~ : Bytes)
+  Rsa(key~ : @rsa.PrivateKey, modulus~ : FixedArray[Byte])
 }
 
 ///|
@@ -182,9 +182,29 @@ struct Identity {
 pub fn Identity::public(self : Identity) -> Recipient {
   let target = match self.secret {
     Ed25519(montgomery~, ..) => Target::Ed25519(montgomery~)
-    Rsa(key~, modulus~) => Target::Rsa(key=key.public(), modulus~)
+    Rsa(key~, modulus~) =>
+      Target::Rsa(key=key.public(), modulus=@crypt.bytes_of(modulus))
   }
   { kind: self.kind, blob: self.blob, target, }
+}
+
+///|
+/// Overwrite this identity's mutable secret bytes with zeroes.
+pub fn Identity::wipe(self : Identity) -> Unit {
+  match self.secret {
+    Ed25519(scalar~, ..) => @crypt.wipe_bytes(scalar)
+    Rsa(modulus~, ..) => @crypt.wipe_bytes(modulus)
+  }
+}
+
+///|
+/// Run `f` with `identity`, wiping its mutable secret bytes on exit.
+pub fn[T] with_identity(
+  identity : Identity,
+  f : (Identity) -> T raise @spec.Refused,
+) -> T raise @spec.Refused {
+  defer identity.wipe()
+  f(identity)
 }
 
 ///|
@@ -207,7 +227,7 @@ pub impl @spec.Identity for Identity with fn unwrap(self, stanza~) {
   }
   match self.secret {
     Ed25519(scalar~, montgomery~) =>
-      ed25519_unwrap(self.blob, scalar, montgomery, stanza)
+      ed25519_unwrap(self.blob, @crypt.bytes_of(scalar), montgomery, stanza)
     Rsa(key~, ..) => rsa_unwrap(self.blob, key, stanza)
   }
 }

@@ -1,0 +1,20 @@
+// Minisign detached artifact signatures (Ed25519 + BLAKE2b-512).
+//
+// https://jedisct1.github.io/minisign/
+import {
+  "moonbitlang/core/buffer",
+  "moonbitlang/core/encoding/utf8",
+  "moonbitstack/moonbase/base64",
+  "moonbitstack/mooncrypt/hash/blake2",
+  "moonbitstack/mooncrypt/kdf/scrypt",
+  "moonbitstack/mooncrypt/sign/ed25519",
+  "moonbitstack/moonseal",
+  "moonbitstack/moonseal/internal/crypt",
+  "moonbitstack/moonseal/spec",
+  "moonbitstack/moonseed",
+}
+
+import {
+  "moonbitstack/moonseal",
+  "moonbitstack/moonseed",
+} for "test"

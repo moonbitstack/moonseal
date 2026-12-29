@@ -1,6 +1,6 @@
 name = "moonbitstack/moonseal"
 
-version = "0.3.2"
+version = "0.4.0"
 
 readme = "README.md"
 
@@ -54,8 +54,14 @@ keywords = [
   "fips203",
   "rfc4253",
   "rage",
-  "age-encryption",
   "minisign",
+  "ssh-sign",
+  "sshsig",
+  "bcrypt-pbkdf",
+  "openssh-key",
+  "age-plugin",
+  "seeking",
+  "range-decrypt",
 ]
 
 description = "File and message encryption for MoonBit, for one or several recipients."
@@ -63,7 +69,9 @@ description = "File and message encryption for MoonBit, for one or several recip
 source = "src"
 
 import {
-  "moonbitstack/mooncrypt@0.8.0",
-  "moonbitstack/moonseed@0.3.0",
-  "moonbitstack/moonbase@0.8.0",
+  "moonbitstack/moonbase@0.9.0",
+  "moonbitstack/mooncrypt@0.9.0",
+  "moonbitstack/moonknob@0.5.0",
+  "moonbitstack/moonseed@0.4.0",
+  "moonbitstack/moonvar@0.6.0",
 }

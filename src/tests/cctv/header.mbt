@@ -1,0 +1,270 @@
+// Copyright 2026 Leo Cheng
+// SPDX-License-Identifier: Apache-2.0
+
+///|
+let header_vectors : Array[Vector] = [
+  {
+    name: "header_crlf",
+    expect: HeaderFailure,
+    armored: false,
+    identities: [
+      "AGE-SECRET-KEY-1EGTZVFFV20835NWYV6270LXYVK2VKNX2MMDKWYKLMGR48UAWX40Q2P2LM0",
+    ],
+    passphrases: [],
+    digest: "",
+    data: "YWdlLWVuY3J5cHRpb24ub3JnL3YxDQotPiBYMjU1MTkgVEVpRjB5cHFyK2JwdmNxWE55Q1ZKcEw3T3V3UGRWd1BMN0tRRWJGRE9DYw0KaGphYkdYd1NMUTljM1M2THcyaStTMlR1MmZpd1FISHNsYkJONkI0MUZMRQ0KLS0tIDJLSUdiN3llMzJNV3RVdUVWV2tPM01QNnFDREx6T3ZUOXdGMDZsZWxCU0kNCu7PYsfOkbQzJ05o1PL5E0y3TFv+976qUsjwvA6ZLB6DMftm",
+  },
+  {
+    name: "hmac_bad",
+    expect: MacFailure,
+    armored: false,
+    identities: [
+      "AGE-SECRET-KEY-1EGTZVFFV20835NWYV6270LXYVK2VKNX2MMDKWYKLMGR48UAWX40Q2P2LM0",
+    ],
+    passphrases: [],
+    digest: "",
+    data: "YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBURWlGMHlwcXIrYnB2Y3FYTnlDVkpwTDdPdXdQZFZ3UEw3S1FFYkZET0NjCmhqYWJHWHdTTFE5YzNTNkx3MmkrUzJUdTJmaXdRSEhzbGJCTjZCNDFGTEUKLS0tIDhNY0UzaXg5UjM0RS92THJRdjN5ZXBzSGpvL0xYaGZzMjJBYjNVeUlubWcK7s9ix86RtDMnTmjU8vkTTLdMW/73vqpSyPC8DpksHoMx+2Y=",
+  },
+  {
+    name: "hmac_extra_space",
+    expect: HeaderFailure,
+    armored: false,
+    identities: [
+      "AGE-SECRET-KEY-1EGTZVFFV20835NWYV6270LXYVK2VKNX2MMDKWYKLMGR48UAWX40Q2P2LM0",
+    ],
+    passphrases: [],
+    digest: "",
+    data: "YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBURWlGMHlwcXIrYnB2Y3FYTnlDVkpwTDdPdXdQZFZ3UEw3S1FFYkZET0NjCmhqYWJHWHdTTFE5YzNTNkx3MmkrUzJUdTJmaXdRSEhzbGJCTjZCNDFGTEUKLS0tICBXeUpwOUYvOUZPWmg3Z0pkaGVxMldJSmN3SGdZYzhOSVZoM2Rkd2hyY05nCu7PYsfOkbQzJ05o1PL5E0y3TFv+976qUsjwvA6ZLB6DMftm",
+  },
+  {
+    name: "hmac_garbage",
+    expect: HeaderFailure,
+    armored: false,
+    identities: [
+      "AGE-SECRET-KEY-1EGTZVFFV20835NWYV6270LXYVK2VKNX2MMDKWYKLMGR48UAWX40Q2P2LM0",
+    ],
+    passphrases: [],
+    digest: "",
+    data: "YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBURWlGMHlwcXIrYnB2Y3FYTnlDVkpwTDdPdXdQZFZ3UEw3S1FFYkZET0NjCmhqYWJHWHdTTFE5YzNTNkx3MmkrUzJUdTJmaXdRSEhzbGJCTjZCNDFGTEUKLS0tIFd5SnA5Ri85Rk9aaDdnSmRoZXEyV0lKY3dIZ1ljOE5JVmgzZGR3aHJjTmdBQUEK7s9ix86RtDMnTmjU8vkTTLdMW/73vqpSyPC8DpksHoMx+2Y=",
+  },
+  {
+    name: "hmac_missing",
+    expect: HeaderFailure,
+    armored: false,
+    identities: [
+      "AGE-SECRET-KEY-1EGTZVFFV20835NWYV6270LXYVK2VKNX2MMDKWYKLMGR48UAWX40Q2P2LM0",
+    ],
+    passphrases: [],
+    digest: "",
+    data: "YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBURWlGMHlwcXIrYnB2Y3FYTnlDVkpwTDdPdXdQZFZ3UEw3S1FFYkZET0NjCmhqYWJHWHdTTFE5YzNTNkx3MmkrUzJUdTJmaXdRSEhzbGJCTjZCNDFGTEUKLS0tIAruz2LHzpG0MydOaNTy+RNMt0xb/ve+qlLI8LwOmSwegzH7Zg==",
+  },
+  {
+    name: "hmac_no_space",
+    expect: HeaderFailure,
+    armored: false,
+    identities: [
+      "AGE-SECRET-KEY-1EGTZVFFV20835NWYV6270LXYVK2VKNX2MMDKWYKLMGR48UAWX40Q2P2LM0",
+    ],
+    passphrases: [],
+    digest: "",
+    data: "YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBURWlGMHlwcXIrYnB2Y3FYTnlDVkpwTDdPdXdQZFZ3UEw3S1FFYkZET0NjCmhqYWJHWHdTTFE5YzNTNkx3MmkrUzJUdTJmaXdRSEhzbGJCTjZCNDFGTEUKLS0tV3lKcDlGLzlGT1poN2dKZGhlcTJXSUpjd0hnWWM4TklWaDNkZHdocmNOZwruz2LHzpG0MydOaNTy+RNMt0xb/ve+qlLI8LwOmSwegzH7Zg==",
+  },
+  {
+    name: "hmac_not_canonical",
+    expect: HeaderFailure,
+    armored: false,
+    identities: [
+      "AGE-SECRET-KEY-1EGTZVFFV20835NWYV6270LXYVK2VKNX2MMDKWYKLMGR48UAWX40Q2P2LM0",
+    ],
+    passphrases: [],
+    digest: "",
+    data: "YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBURWlGMHlwcXIrYnB2Y3FYTnlDVkpwTDdPdXdQZFZ3UEw3S1FFYkZET0NjCmhqYWJHWHdTTFE5YzNTNkx3MmkrUzJUdTJmaXdRSEhzbGJCTjZCNDFGTEUKLS0tIFd5SnA5Ri85Rk9aaDdnSmRoZXEyV0lKY3dIZ1ljOE5JVmgzZGR3aHJjTmgK7s9ix86RtDMnTmjU8vkTTLdMW/73vqpSyPC8DpksHoMx+2Y=",
+  },
+  {
+    name: "hmac_trailing_space",
+    expect: HeaderFailure,
+    armored: false,
+    identities: [
+      "AGE-SECRET-KEY-1EGTZVFFV20835NWYV6270LXYVK2VKNX2MMDKWYKLMGR48UAWX40Q2P2LM0",
+    ],
+    passphrases: [],
+    digest: "",
+    data: "YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBURWlGMHlwcXIrYnB2Y3FYTnlDVkpwTDdPdXdQZFZ3UEw3S1FFYkZET0NjCmhqYWJHWHdTTFE5YzNTNkx3MmkrUzJUdTJmaXdRSEhzbGJCTjZCNDFGTEUKLS0tIFd5SnA5Ri85Rk9aaDdnSmRoZXEyV0lKY3dIZ1ljOE5JVmgzZGR3aHJjTmcgCu7PYsfOkbQzJ05o1PL5E0y3TFv+976qUsjwvA6ZLB6DMftm",
+  },
+  {
+    name: "hmac_truncated",
+    expect: HeaderFailure,
+    armored: false,
+    identities: [
+      "AGE-SECRET-KEY-1EGTZVFFV20835NWYV6270LXYVK2VKNX2MMDKWYKLMGR48UAWX40Q2P2LM0",
+    ],
+    passphrases: [],
+    digest: "",
+    data: "YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBURWlGMHlwcXIrYnB2Y3FYTnlDVkpwTDdPdXdQZFZ3UEw3S1FFYkZET0NjCmhqYWJHWHdTTFE5YzNTNkx3MmkrUzJUdTJmaXdRSEhzbGJCTjZCNDFGTEUKLS0tIFd5SnAK7s9ix86RtDMnTmjU8vkTTLdMW/73vqpSyPC8DpksHoMx+2Y=",
+  },
+  {
+    name: "stanza_bad_start",
+    expect: HeaderFailure,
+    armored: false,
+    identities: [
+      "AGE-SECRET-KEY-1EGTZVFFV20835NWYV6270LXYVK2VKNX2MMDKWYKLMGR48UAWX40Q2P2LM0",
+    ],
+    passphrases: [],
+    digest: "",
+    data: "YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBURWlGMHlwcXIrYnB2Y3FYTnlDVkpwTDdPdXdQZFZ3UEw3S1FFYkZET0NjCmhqYWJHWHdTTFE5YzNTNkx3MmkrUzJUdTJmaXdRSEhzbGJCTjZCNDFGTEUKLS0gc3RhbnphCgotLS0gdjV3RTh1YlB4STFjeVF5ZUF3U0hubGpNaDZEa3p2WDNpQWRLZ2RZSkY4QQruz2LHzpG0MydOaNTy+RNMt0xb/ve+qlLI8LwOmSwegzH7Zg==",
+  },
+  {
+    name: "stanza_base64_padding",
+    expect: HeaderFailure,
+    armored: false,
+    identities: [
+      "AGE-SECRET-KEY-1EGTZVFFV20835NWYV6270LXYVK2VKNX2MMDKWYKLMGR48UAWX40Q2P2LM0",
+    ],
+    passphrases: [],
+    digest: "",
+    data: "YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBURWlGMHlwcXIrYnB2Y3FYTnlDVkpwTDdPdXdQZFZ3UEw3S1FFYkZET0NjCmhqYWJHWHdTTFE5YzNTNkx3MmkrUzJUdTJmaXdRSEhzbGJCTjZCNDFGTEUKLT4gc3RhbnphClFVRkJRVUZCUVVGQlFVRkJRVUZCUVVGQlFVRkJRVUZCUVVGQlFVRkJRVUZCUVVGQlFVRkJRVUZCUVVGQlFVRkIKUVVFPQotLS0gL0IwNHpKRXhDbHl2LzVlQWw3ZzN1M0VMczBDVXRNcHE2dWpOZEZvRzE1cwruz2LHzpG0MydOaNTy+RNMt0xb/ve+qlLI8LwOmSwegzH7Zg==",
+  },
+  {
+    name: "stanza_empty_argument",
+    expect: HeaderFailure,
+    armored: false,
+    identities: [
+      "AGE-SECRET-KEY-1EGTZVFFV20835NWYV6270LXYVK2VKNX2MMDKWYKLMGR48UAWX40Q2P2LM0",
+    ],
+    passphrases: [],
+    digest: "",
+    data: "YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBURWlGMHlwcXIrYnB2Y3FYTnlDVkpwTDdPdXdQZFZ3UEw3S1FFYkZET0NjCmhqYWJHWHdTTFE5YzNTNkx3MmkrUzJUdTJmaXdRSEhzbGJCTjZCNDFGTEUKLT4gc3RhbnphICBhcmd1bWVudAoKLS0tIHpMOFZLY3Z2TEN6ZFJDWHNjOTRoeUlFSzJUZ3FyT3pSNW52OVl2NGhzY3MK7s9ix86RtDMnTmjU8vkTTLdMW/73vqpSyPC8DpksHoMx+2Y=",
+  },
+  {
+    name: "stanza_empty_body",
+    expect: Success,
+    armored: false,
+    identities: [
+      "AGE-SECRET-KEY-1EGTZVFFV20835NWYV6270LXYVK2VKNX2MMDKWYKLMGR48UAWX40Q2P2LM0",
+    ],
+    passphrases: [],
+    digest: "013f54400c82da08037759ada907a8b864e97de81c088a182062c4b5622fd2ab",
+    data: "YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBURWlGMHlwcXIrYnB2Y3FYTnlDVkpwTDdPdXdQZFZ3UEw3S1FFYkZET0NjCmhqYWJHWHdTTFE5YzNTNkx3MmkrUzJUdTJmaXdRSEhzbGJCTjZCNDFGTEUKLT4gZW1wdHkKCi0tLSArTTJlRUZiWFN2SjhqK2dXNFR0UThwdS9QcEYvSmo2blFMd2kydVA5NHRrCu7PYsfOkbQzJ05o1PL5E0y3TFv+976qUsjwvA6ZLB6DMftm",
+  },
+  {
+    name: "stanza_empty_last_line",
+    expect: Success,
+    armored: false,
+    identities: [
+      "AGE-SECRET-KEY-1EGTZVFFV20835NWYV6270LXYVK2VKNX2MMDKWYKLMGR48UAWX40Q2P2LM0",
+    ],
+    passphrases: [],
+    digest: "013f54400c82da08037759ada907a8b864e97de81c088a182062c4b5622fd2ab",
+    data: "YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBURWlGMHlwcXIrYnB2Y3FYTnlDVkpwTDdPdXdQZFZ3UEw3S1FFYkZET0NjCmhqYWJHWHdTTFE5YzNTNkx3MmkrUzJUdTJmaXdRSEhzbGJCTjZCNDFGTEUKLT4gc3RhbnphClFVRkJRVUZCUVVGQlFVRkJRVUZCUVVGQlFVRkJRVUZCUVVGQlFVRkJRVUZCUVVGQlFVRkJRVUZCUVVGQlFVRkIKUVVGQlFVRkJRVUZCUVVGQlFVRkJRVUZCUVVGQlFVRkJRVUZCUVVGQlFVRkJRVUZCUVVGQlFVRkJRVUZCUVVGQgoKLS0tIEQwVXUvd2hZamYvQ3dxejZNSFJSOVQ1ZW0wNlBMQWpUQ01jdzhhWGR5RWsK7s9ix86RtDMnTmjU8vkTTLdMW/73vqpSyPC8DpksHoMx+2Y=",
+  },
+  {
+    name: "stanza_invalid_character",
+    expect: HeaderFailure,
+    armored: false,
+    identities: [
+      "AGE-SECRET-KEY-1EGTZVFFV20835NWYV6270LXYVK2VKNX2MMDKWYKLMGR48UAWX40Q2P2LM0",
+    ],
+    passphrases: [],
+    digest: "",
+    data: "YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBURWlGMHlwcXIrYnB2Y3FYTnlDVkpwTDdPdXdQZFZ3UEw3S1FFYkZET0NjCmhqYWJHWHdTTFE5YzNTNkx3MmkrUzJUdTJmaXdRSEhzbGJCTjZCNDFGTEUKLT4gc3RhbnphIMOoCgotLS0gaG5TQ2pMdEVCTWwzcU1KM0s2VHEvU2tJTDZWWloxczNZbDlJT1NqeGd5MAruz2LHzpG0MydOaNTy+RNMt0xb/ve+qlLI8LwOmSwegzH7Zg==",
+  },
+  {
+    name: "stanza_long_line",
+    expect: HeaderFailure,
+    armored: false,
+    identities: [
+      "AGE-SECRET-KEY-1EGTZVFFV20835NWYV6270LXYVK2VKNX2MMDKWYKLMGR48UAWX40Q2P2LM0",
+    ],
+    passphrases: [],
+    digest: "",
+    data: "YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBURWlGMHlwcXIrYnB2Y3FYTnlDVkpwTDdPdXdQZFZ3UEw3S1FFYkZET0NjCmhqYWJHWHdTTFE5YzNTNkx3MmkrUzJUdTJmaXdRSEhzbGJCTjZCNDFGTEUKLT4gc3RhbnphCkFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBCgotLS0gVVpycFpyRjFBMS9pc1VuUnN4eVFGbXVWcUVMWlNMa3RydmduMUN2SWVyOAruz2LHzpG0MydOaNTy+RNMt0xb/ve+qlLI8LwOmSwegzH7Zg==",
+  },
+  {
+    name: "stanza_missing_body",
+    expect: HeaderFailure,
+    armored: false,
+    identities: [
+      "AGE-SECRET-KEY-1EGTZVFFV20835NWYV6270LXYVK2VKNX2MMDKWYKLMGR48UAWX40Q2P2LM0",
+    ],
+    passphrases: [],
+    digest: "",
+    data: "YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBURWlGMHlwcXIrYnB2Y3FYTnlDVkpwTDdPdXdQZFZ3UEw3S1FFYkZET0NjCmhqYWJHWHdTTFE5YzNTNkx3MmkrUzJUdTJmaXdRSEhzbGJCTjZCNDFGTEUKLT4gZW1wdHkKLS0tIE9hU0dnWVVCK1hSMHFDQ21lMFV3cDlHTkpYU0VnTnBia251M1E5cXRMK00K7s9ix86RtDMnTmjU8vkTTLdMW/73vqpSyPC8DpksHoMx+2Y=",
+  },
+  {
+    name: "stanza_missing_final_line",
+    expect: HeaderFailure,
+    armored: false,
+    identities: [
+      "AGE-SECRET-KEY-1EGTZVFFV20835NWYV6270LXYVK2VKNX2MMDKWYKLMGR48UAWX40Q2P2LM0",
+    ],
+    passphrases: [],
+    digest: "",
+    data: "YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBURWlGMHlwcXIrYnB2Y3FYTnlDVkpwTDdPdXdQZFZ3UEw3S1FFYkZET0NjCmhqYWJHWHdTTFE5YzNTNkx3MmkrUzJUdTJmaXdRSEhzbGJCTjZCNDFGTEUKLT4gc3RhbnphCkFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUEKLS0tIE9STTRqbzArdGZxZDU3dlQzK3BVVlpnL3NIdXJEdUhGSGhYa0c3UytSRTQK7s9ix86RtDMnTmjU8vkTTLdMW/73vqpSyPC8DpksHoMx+2Y=",
+  },
+  {
+    name: "stanza_multiple_short_lines",
+    expect: HeaderFailure,
+    armored: false,
+    identities: [
+      "AGE-SECRET-KEY-1EGTZVFFV20835NWYV6270LXYVK2VKNX2MMDKWYKLMGR48UAWX40Q2P2LM0",
+    ],
+    passphrases: [],
+    digest: "",
+    data: "YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBURWlGMHlwcXIrYnB2Y3FYTnlDVkpwTDdPdXdQZFZ3UEw3S1FFYkZET0NjCmhqYWJHWHdTTFE5YzNTNkx3MmkrUzJUdTJmaXdRSEhzbGJCTjZCNDFGTEUKLT4gc3RhbnphCkFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBCkFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBCi0tLSBicEh6V09oanFmb1hFZ3pJckRrN3ZvbXYvVExEK0JGcHh1bDIrajZaWnV3Cu7PYsfOkbQzJ05o1PL5E0y3TFv+976qUsjwvA6ZLB6DMftm",
+  },
+  {
+    name: "stanza_no_arguments",
+    expect: HeaderFailure,
+    armored: false,
+    identities: [
+      "AGE-SECRET-KEY-1EGTZVFFV20835NWYV6270LXYVK2VKNX2MMDKWYKLMGR48UAWX40Q2P2LM0",
+    ],
+    passphrases: [],
+    digest: "",
+    data: "YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBURWlGMHlwcXIrYnB2Y3FYTnlDVkpwTDdPdXdQZFZ3UEw3S1FFYkZET0NjCmhqYWJHWHdTTFE5YzNTNkx3MmkrUzJUdTJmaXdRSEhzbGJCTjZCNDFGTEUKLT4KCi0tLSBJWTlZb0xxSWFOS1VNMjFtczRMNTM5RmJYSHJHMkZIbUVDSmlFQ3dRaW1NCu7PYsfOkbQzJ05o1PL5E0y3TFv+976qUsjwvA6ZLB6DMftm",
+  },
+  {
+    name: "stanza_not_canonical",
+    expect: HeaderFailure,
+    armored: false,
+    identities: [
+      "AGE-SECRET-KEY-1EGTZVFFV20835NWYV6270LXYVK2VKNX2MMDKWYKLMGR48UAWX40Q2P2LM0",
+    ],
+    passphrases: [],
+    digest: "",
+    data: "YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBURWlGMHlwcXIrYnB2Y3FYTnlDVkpwTDdPdXdQZFZ3UEw3S1FFYkZET0NjCmhqYWJHWHdTTFE5YzNTNkx3MmkrUzJUdTJmaXdRSEhzbGJCTjZCNDFGTEUKLT4gc3RhbnphClFVRkJRVUZCUVVGQlFVRkJRVUZCUVVGQlFVRkJRVUZCUVVGQlFVRkJRVUZCUVVGQlFVRkJRVUZCUVVGQlFVRkIKUVVGCi0tLSAzZGNCZGV1S3REYkVweC9oaGNBNnFFQVIvbmlRaDJNQXNydVZQUnNINENJCu7PYsfOkbQzJ05o1PL5E0y3TFv+976qUsjwvA6ZLB6DMftm",
+  },
+  {
+    name: "stanza_spurious_cr",
+    expect: HeaderFailure,
+    armored: false,
+    identities: [
+      "AGE-SECRET-KEY-1EGTZVFFV20835NWYV6270LXYVK2VKNX2MMDKWYKLMGR48UAWX40Q2P2LM0",
+    ],
+    passphrases: [],
+    digest: "",
+    data: "YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBURWlGMHlwcXIrYnB2Y3FYTnlDVkpwTDdPdXdQZFZ3UEw3S1FFYkZET0NjCmhqYWJHWHdTTFE5YzNTNkx3MmkrUzJUdTJmaXdRSEhzbGJCTjZCNDFGTEUKLT4gc3RhbnphCkFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBDUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUEKLS0tIGFoeW5HNThCTklMbm5jdldQM2RQS1lZdXp2Y244WGFqcnozTGRzT2Z3SkkK7s9ix86RtDMnTmjU8vkTTLdMW/73vqpSyPC8DpksHoMx+2Y=",
+  },
+  {
+    name: "stanza_valid_characters",
+    expect: Success,
+    armored: false,
+    identities: [
+      "AGE-SECRET-KEY-1EGTZVFFV20835NWYV6270LXYVK2VKNX2MMDKWYKLMGR48UAWX40Q2P2LM0",
+    ],
+    passphrases: [],
+    digest: "013f54400c82da08037759ada907a8b864e97de81c088a182062c4b5622fd2ab",
+    data: "YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+ICEiIyQlJicgKCkqKywtLi8gMDEyMzQ1NjcgODk6Ozw9Pj8gQEFCQ0RFRkcgSElKS0xNTk8KCi0+IFBRUlNUVVZXIFhZWltcXV5fIGBhYmNkZWZnIGhpamtsbW5vIHBxcnN0dXZ3IHh5ent8fX4KCi0+IFgyNTUxOSBURWlGMHlwcXIrYnB2Y3FYTnlDVkpwTDdPdXdQZFZ3UEw3S1FFYkZET0NjCmhqYWJHWHdTTFE5YzNTNkx3MmkrUzJUdTJmaXdRSEhzbGJCTjZCNDFGTEUKLS0tIHFjTnk2bUFuODBKS3VYUFVXN0FOSmRPaHpiT3RWU3NJR00xMmk1QjR2eDQK7s9ix86RtDMnTmjU8vkTTLdMW/73vqpSyPC8DpksHoMx+2Y=",
+  },
+  {
+    name: "version_unsupported",
+    expect: HeaderFailure,
+    armored: false,
+    identities: [
+      "AGE-SECRET-KEY-1EGTZVFFV20835NWYV6270LXYVK2VKNX2MMDKWYKLMGR48UAWX40Q2P2LM0",
+    ],
+    passphrases: [],
+    digest: "",
+    data: "YWdlLWVuY3J5cHRpb24ub3JnL3YxMjM0Ci0+IFgyNTUxOSBURWlGMHlwcXIrYnB2Y3FYTnlDVkpwTDdPdXdQZFZ3UEw3S1FFYkZET0NjCmhqYWJHWHdTTFE5YzNTNkx3MmkrUzJUdTJmaXdRSEhzbGJCTjZCNDFGTEUKLS0tIFR2K2g0eDN0TjhPNGtBV25mN0RicFNrbU5seGx5eFNWZlk3VW9QRmtobm8K7s9ix86RtDMnTmjU8vkTTLdMW/73vqpSyPC8DpksHoMx+2Y=",
+  },
+]

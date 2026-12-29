@@ -1,0 +1,17 @@
+// OpenSSH SSHSIG v1 detached signatures (`ssh-keygen -Y`).
+//
+// https://github.com/openssh/openssh-portable/blob/master/PROTOCOL.sshsig
+import {
+  "moonbitlang/core/buffer",
+  "moonbitlang/core/encoding/utf8",
+  "moonbitstack/moonbase/base64",
+  "moonbitstack/mooncrypt/hash/sha2",
+  "moonbitstack/mooncrypt/sign/ed25519",
+  "moonbitstack/moonseal",
+  "moonbitstack/moonseal/internal/crypt",
+  "moonbitstack/moonseal/spec",
+}
+
+import {
+  "moonbitstack/moonseal",
+} for "test"

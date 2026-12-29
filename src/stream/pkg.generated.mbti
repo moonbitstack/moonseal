@@ -18,6 +18,7 @@ pub let tag : Int32
 
 // Types and methods
 type Opener
+pub fn Opener::at(key~ : BytesView, index~ : Int64) -> Self raise @spec.Refused
 pub fn Opener::chunk(Self, cipher~ : BytesView, last~ : Bool) -> Bytes raise @spec.Refused
 pub fn Opener::chunks(Self) -> Int32
 pub fn Opener::done(Self) -> Bool

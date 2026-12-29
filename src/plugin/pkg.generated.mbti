@@ -1,0 +1,46 @@
+// Generated file, DON'T EDIT IT
+package "moonbitstack/moonseal/plugin"
+
+import {
+  "moonbitstack/moonseal/spec",
+}
+
+// Values
+pub fn encode_stanza(@spec.Stanza) -> Bytes
+
+// Errors
+
+// Types and methods
+pub(all) enum IdentityEvent {
+  Msg(String)
+  Confirm(message~ : String, yes~ : String, no~ : String)
+  FileKey(Bytes)
+  Error(String)
+  Done
+}
+
+type PluginIdentitySession
+pub fn PluginIdentitySession::handle(Self, @spec.Stanza) -> IdentityEvent raise @spec.Refused
+pub fn PluginIdentitySession::is_done(Self) -> Bool
+pub fn PluginIdentitySession::new(Array[String], Array[@spec.Stanza]) -> Self
+pub fn PluginIdentitySession::reply_confirm(Self, Bool) -> Unit
+pub fn PluginIdentitySession::take_outgoing(Self) -> Array[@spec.Stanza]
+
+type PluginRecipientSession
+pub fn PluginRecipientSession::handle(Self, @spec.Stanza) -> RecipientEvent raise @spec.Refused
+pub fn PluginRecipientSession::is_done(Self) -> Bool
+pub fn PluginRecipientSession::new(Array[String], BytesView) -> Self
+pub fn PluginRecipientSession::reply_confirm(Self, Bool) -> Unit
+pub fn PluginRecipientSession::take_outgoing(Self) -> Array[@spec.Stanza]
+
+pub(all) enum RecipientEvent {
+  Msg(String)
+  Confirm(message~ : String, yes~ : String, no~ : String)
+  RecipientStanza(@spec.Stanza)
+  Error(String)
+  Done
+}
+
+// Type aliases
+
+// Traits

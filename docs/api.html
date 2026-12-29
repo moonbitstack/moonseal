@@ -63,11 +63,29 @@
         <div class="fn"><div class="sig">pub(open) trait Source {
   fn read(Self, limit~ : Int32) -&gt; Bytes raise @spec.Refused
 }</div><div class="d">Where bytes come from. A file, a socket, a buffer: anything that can hand over a run of bytes and say when it has no more.</div><div class="d"><code>read</code> may return fewer bytes than it was asked for; an empty answer means the end. The reader in this library asks for a chunk at a time and keeps asking until it has what it needs or the source is spent.</div></div>
+        <div class="fn"><div class="sig">pub(all) struct ContainerInfo {
+  version : String
+  header_bytes : Int32
+  stanza_kinds : Array[String]
+  armored : Bool
+}</div><div class="d">Keyless metadata extracted from an <code>age</code> container header.</div></div>
+        <div class="fn"><div class="sig">pub(all) struct Limits {
+  max_header_bytes : Int32
+  max_stanzas : Int32
+  max_scrypt_log_n : Int32
+  max_payload_bytes : Int32
+}</div><div class="d">Anti-DoS container limits resolved via <code>@moonknob</code> (<code>Preset &lt; Limits &lt; Flat</code>).</div></div>
+        <div class="fn"><div class="sig">pub let limits : Limits</div><div class="d">Default production limits (<code>Preset</code> layer).</div></div>
         <div class="fn"><div class="sig">pub fn drain(&amp;Source) -&gt; <span class="r">Bytes raise @spec.Refused</span></div><div class="d">The whole of a source, which is what a caller does when the input is small enough to hold and they would rather see it than stream it.</div></div>
+        <div class="fn"><div class="sig">pub fn inspect(BytesView) -&gt; <span class="r">ContainerInfo raise @spec.Refused</span></div><div class="d">Inspect an <code>age</code> container header without possessing any private identity.</div></div>
         <div class="fn"><div class="sig">pub fn open(Array[&amp;@spec.Identity], BytesView) -&gt; <span class="r">Bytes raise @spec.Refused</span></div><div class="d">Open a file addressed to any one of <code>identities</code>.</div><div class="d">The header is checked before the payload is touched: a stanza is opened to recover the file key, the MAC over the header is verified with it, and only then does a chunk get decrypted. A header that does not verify means somebody edited the list of who can read the file, and no part of the payload is worth looking at after that.</div></div>
         <div class="fn"><div class="sig">pub fn open_armored(Array[&amp;@spec.Identity], StringView) -&gt; <span class="r">Bytes raise @spec.Refused</span></div><div class="d">Open an armored block.</div></div>
+        <div class="fn"><div class="sig">pub fn open_range(&amp;@slice.ByteSource, Array[&amp;@spec.Identity], offset~ : Int64, len~ : Int32) -&gt; <span class="r">Bytes raise @spec.Refused</span></div><div class="d">Decrypt only the requested plaintext byte range <code>[offset, offset + len)</code> from an <code>age</code> binary container backed by <code>@moonvar/slice.ByteSource</code>.</div><div class="d">Only the header, the 16-byte nonce, and the 64 KiB STREAM chunk(s) covering <code>[offset, offset + len)</code> are read from <code>source</code>.</div></div>
         <div class="fn"><div class="sig">pub fn open_stream(&amp;Sink, Array[&amp;@spec.Identity], &amp;Source) -&gt; <span class="r">Unit raise @spec.Refused</span></div><div class="d">Open a file from a source, writing the plaintext to a sink as it is authenticated. Nothing is written until the header has verified.</div></div>
         <div class="fn"><div class="sig">pub fn open_stream_armored(&amp;Sink, Array[&amp;@spec.Identity], &amp;Source) -&gt; <span class="r">Unit raise @spec.Refused</span></div><div class="d">Open an armored text block from a source.</div></div>
+        <div class="fn"><div class="sig">pub fn open_stream_with(&amp;Sink, Array[&amp;@spec.Identity], &amp;Source, opts? : Limits, max_header_bytes? : Int32, max_stanzas? : Int32, max_scrypt_log_n? : Int32, max_payload_bytes? : Int32) -&gt; <span class="r">Unit raise @spec.Refused</span></div><div class="d">Open a stream enforcing resolved <code>@moonknob</code> <code>Limits</code> per chunk in real time.</div></div>
+        <div class="fn"><div class="sig">pub fn open_with(Array[&amp;@spec.Identity], BytesView, opts? : Limits, max_header_bytes? : Int32, max_stanzas? : Int32, max_scrypt_log_n? : Int32, max_payload_bytes? : Int32) -&gt; <span class="r">Bytes raise @spec.Refused</span></div><div class="d">Open a file enforcing resolved <code>@moonknob</code> <code>Limits</code>.</div></div>
+        <div class="fn"><div class="sig">pub fn resolve_limits(opts? : Limits, max_header_bytes? : Int32, max_stanzas? : Int32, max_scrypt_log_n? : Int32, max_payload_bytes? : Int32) -&gt; <span class="r">Limits</span></div><div class="d">Resolve effective limits across <code>Preset &lt; opts &lt; flat overrides</code>.</div></div>
         <div class="fn"><div class="sig">pub fn seal(Array[&amp;@spec.Recipient], BytesView, random~ : &amp;@moonseed.Source) -&gt; <span class="r">Bytes raise @spec.Refused</span></div><div class="d">Seal <code>plain</code> for <code>recipients</code>, and give back the file.</div><div class="d">The file key, every stanza's ephemeral material and the payload nonce come out of <code>random</code>, in that order: <code>@system.source</code> from <code>moonseed/system</code> in a program, a <code>Replay</code> of fixed bytes in a test that wants the same file twice. A source that fails is a refusal, and it arrives before the first byte is written.</div><div class="d">How much a file draws: sixteen bytes for the file key, then thirty-two for each X25519 recipient and sixteen for each scrypt recipient, then sixteen for the payload nonce.</div></div>
         <div class="fn"><div class="sig">pub fn seal_armored(Array[&amp;@spec.Recipient], BytesView, random~ : &amp;@moonseed.Source) -&gt; <span class="r">String raise @spec.Refused</span></div><div class="d">The same as <code>seal</code>, written out as an armored text block.</div></div>
         <div class="fn"><div class="sig">pub fn seal_stream(&amp;Sink, Array[&amp;@spec.Recipient], &amp;Source, random~ : &amp;@moonseed.Source) -&gt; <span class="r">Unit raise @spec.Refused</span></div><div class="d">The same file, written a piece at a time: nothing larger than one chunk is ever held, which is what makes a file bigger than memory something this library can seal.</div></div>
@@ -130,6 +148,7 @@
         <div class="fn"><div class="sig">pub let nonce : Int32</div><div class="d">How many bytes of nonce precede the first chunk. It is drawn once per file, and the payload key is derived from it, which is what makes two files sealed under the same recipients differ from the first byte.</div></div>
         <div class="fn"><div class="sig">pub let tag : Int32</div><div class="d">How many bytes a chunk grows by, which is the size of an authentication tag.</div></div>
         <div class="fn"><div class="sig">pub fn payload_key(file_key~ : BytesView, nonce~ : BytesView) -&gt; <span class="r">Bytes</span></div><div class="d">The payload key: the file key, salted with the payload nonce.</div></div>
+        <div class="fn"><div class="sig">pub fn Opener::at(key~ : BytesView, index~ : Int64) -&gt; <span class="r">Self raise @spec.Refused</span></div><div class="d">An opener positioned directly at STREAM chunk <code>index</code> for random-access reads.</div></div>
         <div class="fn"><div class="sig">pub fn Opener::chunk(Self, cipher~ : BytesView, last~ : Bool) -&gt; <span class="r">Bytes raise @spec.Refused</span></div><div class="d">Open one chunk, or refuse it. The refusal carries the offset of the chunk from the start of the payload.</div></div>
         <div class="fn"><div class="sig">pub fn Opener::chunks(Self) -&gt; <span class="r">Int32</span></div><div class="d">How many chunks have been opened.</div></div>
         <div class="fn"><div class="sig">pub fn Opener::done(Self) -&gt; <span class="r">Bool</span></div><div class="d">Whether the payload ended: a payload is only over once a chunk said it was the last one, so a reader that runs out of bytes first has been handed a truncated file.</div></div>
@@ -159,6 +178,7 @@
         <h3>x25519</h3>
         <p class="desc">The recipient type everyone uses: a public key per reader.</p>
         <div class="fn"><div class="sig">pub let size : Int32</div><div class="d">How long a public key, a secret key and a share are. X25519 has no other size.</div></div>
+        <div class="fn"><div class="sig">pub fn[T] with_identity(Identity, (Identity) -&gt; <span class="r">T raise @spec.Refused) -&gt; T raise @spec.Refused</span></div><div class="d">Run <code>f</code> with <code>identity</code>, wiping its secret scalar before returning or raising.</div></div>
         <div class="fn"><div class="sig">pub fn Identity::code(Self) -&gt; <span class="r">String</span></div><div class="d">The written form, <code>AGE-SECRET-KEY-1…</code>. Uppercase, which is how bech32 spells a secret so that it is hard to mistake for a public one.</div></div>
         <div class="fn"><div class="sig">pub fn Identity::generate(random~ : &amp;@moonseed.Source) -&gt; <span class="r">Self raise @spec.Refused</span></div><div class="d">A new secret key, drawn from <code>random</code>. A secret key is thirty-two random bytes and nothing else; X25519 clamps them when it uses them.</div></div>
         <div class="fn"><div class="sig">pub fn Identity::new(BytesView) -&gt; <span class="r">Self raise @spec.Refused</span></div><div class="d">From thirty-two bytes of secret key.</div></div>
@@ -166,6 +186,7 @@
         <div class="fn"><div class="sig">pub fn Identity::public(Self) -&gt; <span class="r">Recipient</span></div><div class="d">The public half, which is what a sender needs.</div></div>
         <div class="fn"><div class="sig">pub fn Identity::to_string(Self) -&gt; <span class="r">String</span></div></div>
         <div class="fn"><div class="sig">pub fn Identity::unwrap(Self, stanza~ : @spec.Stanza) -&gt; <span class="r">Bytes? raise @spec.Refused</span></div></div>
+        <div class="fn"><div class="sig">pub fn Identity::wipe(Self) -&gt; <span class="r">Unit</span></div><div class="d">Overwrite this identity's secret scalar bytes with zeroes.</div></div>
         <div class="fn"><div class="sig">pub fn Recipient::code(Self) -&gt; <span class="r">String</span></div><div class="d">The written form, <code>age1…</code>.</div></div>
         <div class="fn"><div class="sig">pub fn Recipient::key(Self) -&gt; <span class="r">BytesView</span></div><div class="d">The raw key, for comparing one recipient with another.</div></div>
         <div class="fn"><div class="sig">pub fn Recipient::new(BytesView) -&gt; <span class="r">Self raise @spec.Refused</span></div><div class="d">From thirty-two bytes of public key.</div></div>
@@ -179,8 +200,10 @@
         <p class="desc">The recipient type for a passphrase: no keys, no key exchange, just a lot of memory.</p>
         <div class="fn"><div class="sig">pub let default_log_n : Int32</div><div class="d">The work factor a file gets when nobody says otherwise: 2^18, which is 256 MiB of scratch space and about a second on the machine that wrote this.</div></div>
         <div class="fn"><div class="sig">pub let max_log_n : Int32</div><div class="d">The largest work factor a reader will accept. Four gibibytes of scratch space is the point past which a file stops being something to open and starts being something to defend against.</div></div>
+        <div class="fn"><div class="sig">pub fn[T] with_identity(Identity, (Identity) -&gt; <span class="r">T raise @spec.Refused) -&gt; T raise @spec.Refused</span></div><div class="d">Run <code>f</code> with <code>identity</code>, wiping its passphrase before returning or raising.</div></div>
         <div class="fn"><div class="sig">pub fn Identity::new(StringView, max_log_n? : Int32) -&gt; <span class="r">Self</span></div><div class="d">An identity for a passphrase, and the largest work factor it will agree to run. A file is allowed to ask for a high one; a reader is allowed to say no.</div></div>
         <div class="fn"><div class="sig">pub fn Identity::unwrap(Self, stanza~ : @spec.Stanza) -&gt; <span class="r">Bytes? raise @spec.Refused</span></div></div>
+        <div class="fn"><div class="sig">pub fn Identity::wipe(Self) -&gt; <span class="r">Unit</span></div><div class="d">Overwrite this identity's passphrase bytes with zeroes.</div></div>
         <div class="fn"><div class="sig">pub fn Recipient::log_n(Self) -&gt; <span class="r">Int32</span></div><div class="d">The work factor this recipient writes into the file.</div></div>
         <div class="fn"><div class="sig">pub fn Recipient::new(StringView, log_n? : Int32) -&gt; <span class="r">Self</span></div><div class="d">A recipient for a passphrase, with the work factor it should use.</div><div class="d">The work factor is a parameter rather than a constant because it is the one knob that trades a reader's time for a guesser's: raise it when the passphrase is weak or the file will outlive the hardware.</div></div>
         <div class="fn"><div class="sig">pub fn Recipient::wrap(Self, file_key~ : BytesView, random~ : &amp;@moonseed.Source) -&gt; <span class="r">@spec.Stanza raise @spec.Refused</span></div></div>
@@ -190,11 +213,15 @@
         <h3>ssh</h3>
         <p class="desc">The SSH recipient types: a file sealed to a key its owner already has.</p>
         <div class="fn"><div class="sig">pub let min_rsa_bits : Int32</div><div class="d">The smallest RSA key this library will address a file to. Below it the modulus is what an attacker with a laptop can factor, and a stanza that claims one is a file that looks safer than it is.</div></div>
+        <div class="fn"><div class="sig">pub fn bcrypt_pbkdf(BytesView, BytesView, Int32, Int32) -&gt; <span class="r">Bytes raise @spec.Refused</span></div><div class="d">Derive <code>key_len</code> bytes from <code>pass</code> and <code>salt</code> using OpenSSH's <code>bcrypt_pbkdf</code>.</div></div>
+        <div class="fn"><div class="sig">pub fn[T] with_identity(Identity, (Identity) -&gt; <span class="r">T raise @spec.Refused) -&gt; T raise @spec.Refused</span></div><div class="d">Run <code>f</code> with <code>identity</code>, wiping its mutable secret bytes on exit.</div></div>
         <div class="fn"><div class="sig">pub fn Identity::blob(Self) -&gt; <span class="r">BytesView</span></div><div class="d">The public key as SSH writes it, which is what a stanza's tag hashes.</div></div>
         <div class="fn"><div class="sig">pub fn Identity::kind(Self) -&gt; <span class="r">String</span></div><div class="d">Which kind of SSH key this is.</div></div>
-        <div class="fn"><div class="sig">pub fn Identity::of(StringView) -&gt; <span class="r">Self raise @spec.Refused</span></div><div class="d">A secret key from the text of a key file: an OpenSSH private key, a PKCS#1 RSA key, or the PKCS#8 wrapper around one.</div><div class="d">Whatever comment and options the file carries are ignored, and so is the public key it repeats: the recipient is rebuilt from the secret, so the two halves cannot disagree.</div></div>
+        <div class="fn"><div class="sig">pub fn Identity::of(StringView) -&gt; <span class="r">Self raise @spec.Refused</span></div><div class="d">A secret key from the text of a key file: an unencrypted OpenSSH private key, a PKCS#1 RSA key, or a PKCS#8 wrapper around one.</div></div>
+        <div class="fn"><div class="sig">pub fn Identity::of_encrypted(StringView, passphrase~ : StringView) -&gt; <span class="r">Self raise @spec.Refused</span></div><div class="d">A secret key from an encrypted (or unencrypted) OpenSSH private key file.</div><div class="d">Supports <code>bcrypt</code> KDF with <code>aes256-ctr</code> or <code>chacha20-poly1305@openssh.com</code>.</div></div>
         <div class="fn"><div class="sig">pub fn Identity::public(Self) -&gt; <span class="r">Recipient</span></div><div class="d">The public half, which is what a sender needs. It is rebuilt from the secret rather than read back out of the file it came from, so that a key and the recipient it names cannot disagree.</div></div>
         <div class="fn"><div class="sig">pub fn Identity::unwrap(Self, stanza~ : @spec.Stanza) -&gt; <span class="r">Bytes? raise @spec.Refused</span></div></div>
+        <div class="fn"><div class="sig">pub fn Identity::wipe(Self) -&gt; <span class="r">Unit</span></div><div class="d">Overwrite this identity's mutable secret bytes with zeroes.</div></div>
         <div class="fn"><div class="sig">pub fn Recipient::blob(Self) -&gt; <span class="r">BytesView</span></div><div class="d">The key as SSH writes it, for comparing one recipient with another.</div></div>
         <div class="fn"><div class="sig">pub fn Recipient::code(Self) -&gt; <span class="r">String</span></div><div class="d">The written form, which is what an <code>authorized_keys</code> line holds after its options: the type, a space, and the key.</div></div>
         <div class="fn"><div class="sig">pub fn Recipient::fingerprint(Self) -&gt; <span class="r">String</span></div><div class="d">The four-byte tag that names this key in a stanza.</div></div>
@@ -207,8 +234,9 @@
 
       <div class="pkg" id="pkg-mlkem768x25519">
         <h3>mlkem768x25519</h3>
-        <p class="desc">The post-quantum recipient type: MLKEM768-X25519, the hybrid X-Wing KEM under HPKE.</p>
+        <p class="desc"></p>
         <div class="fn"><div class="sig">pub let size : Int32</div><div class="d">How long a seed is. One thirty-two-byte seed is the whole of a secret: the ML-KEM key and the X25519 scalar are both expanded from it.</div></div>
+        <div class="fn"><div class="sig">pub fn[T] with_identity(Identity, (Identity) -&gt; <span class="r">T raise @spec.Refused) -&gt; T raise @spec.Refused</span></div><div class="d">Run <code>f</code> with <code>identity</code>, wiping its secret seed before returning or raising.</div></div>
         <div class="fn"><div class="sig">pub fn Identity::code(Self) -&gt; <span class="r">String</span></div><div class="d">The written form, uppercase so that it is hard to mistake for a public key.</div></div>
         <div class="fn"><div class="sig">pub fn Identity::generate(random~ : &amp;@moonseed.Source) -&gt; <span class="r">Self raise @spec.Refused</span></div><div class="d">A new seed, drawn from <code>random</code>.</div></div>
         <div class="fn"><div class="sig">pub fn Identity::new(BytesView) -&gt; <span class="r">Self raise @spec.Refused</span></div><div class="d">From thirty-two bytes of seed.</div></div>
@@ -216,6 +244,7 @@
         <div class="fn"><div class="sig">pub fn Identity::public(Self) -&gt; <span class="r">Recipient</span></div><div class="d">The public half, which is what a sender needs.</div></div>
         <div class="fn"><div class="sig">pub fn Identity::to_string(Self) -&gt; <span class="r">String</span></div></div>
         <div class="fn"><div class="sig">pub fn Identity::unwrap(Self, stanza~ : @spec.Stanza) -&gt; <span class="r">Bytes? raise @spec.Refused</span></div></div>
+        <div class="fn"><div class="sig">pub fn Identity::wipe(Self) -&gt; <span class="r">Unit</span></div><div class="d">Overwrite this identity's secret seed bytes with zeroes.</div></div>
         <div class="fn"><div class="sig">pub fn Recipient::code(Self) -&gt; <span class="r">String</span></div><div class="d">The written form, <code>age1pq1…</code>.</div></div>
         <div class="fn"><div class="sig">pub fn Recipient::key(Self) -&gt; <span class="r">BytesView</span></div><div class="d">The raw key, for comparing one recipient with another.</div></div>
         <div class="fn"><div class="sig">pub fn Recipient::new(BytesView) -&gt; <span class="r">Self raise @spec.Refused</span></div><div class="d">From the 1216 bytes of a public key.</div></div>
@@ -226,40 +255,44 @@
 
       <div class="pkg" id="pkg-p256tag">
         <h3>p256tag</h3>
-        <p class="desc">The tagged recipient type: a P-256 point behind four bytes of tag.</p>
+        <p class="desc"></p>
         <div class="fn"><div class="sig">pub let point_size : Int32</div><div class="d">How long a public key is as it travels: a P-256 point in the compressed SEC 1 form, one byte of parity and thirty-two bytes of coordinate.</div></div>
         <div class="fn"><div class="sig">pub let size : Int32</div><div class="d">How long a secret key is: a P-256 scalar, in [1, n).</div></div>
-        <div class="fn"><div class="sig">pub fn Identity::from_seed(BytesView) -&gt; <span class="r">Self raise @spec.Refused</span></div><div class="d">A scalar derived from a seed, by HPKE's <code>DeriveKeyPair</code>.</div><div class="d">Nothing here needs it — a device has a key already — but two implementations that each hold a seed need to agree on the key it stands for, and this is the derivation HPKE defines for exactly that.</div></div>
+        <div class="fn"><div class="sig">pub fn[T] with_identity(Identity, (Identity) -&gt; <span class="r">T raise @spec.Refused) -&gt; T raise @spec.Refused</span></div><div class="d">Run <code>f</code> with <code>identity</code>, wiping its secret scalar before returning or raising.</div></div>
+        <div class="fn"><div class="sig">pub fn Identity::from_seed(BytesView) -&gt; <span class="r">Self raise @spec.Refused</span></div><div class="d">A scalar derived from a seed, by HPKE's <code>DeriveKeyPair</code>.</div></div>
         <div class="fn"><div class="sig">pub fn Identity::generate(random~ : &amp;@moonseed.Source) -&gt; <span class="r">Self raise @spec.Refused</span></div><div class="d">A new scalar, drawn from <code>random</code>.</div></div>
         <div class="fn"><div class="sig">pub fn Identity::key(Self) -&gt; <span class="r">BytesView</span></div><div class="d">The raw scalar, for handing to whatever does keep it.</div></div>
         <div class="fn"><div class="sig">pub fn Identity::new(BytesView) -&gt; <span class="r">Self raise @spec.Refused</span></div><div class="d">From thirty-two bytes of scalar.</div></div>
         <div class="fn"><div class="sig">pub fn Identity::public(Self) -&gt; <span class="r">Recipient</span></div><div class="d">The public half, which is what a sender needs.</div></div>
         <div class="fn"><div class="sig">pub fn Identity::unwrap(Self, stanza~ : @spec.Stanza) -&gt; <span class="r">Bytes? raise @spec.Refused</span></div></div>
+        <div class="fn"><div class="sig">pub fn Identity::wipe(Self) -&gt; <span class="r">Unit</span></div><div class="d">Overwrite this identity's secret scalar bytes with zeroes.</div></div>
         <div class="fn"><div class="sig">pub fn Recipient::code(Self) -&gt; <span class="r">String</span></div><div class="d">The written form, <code>age1tag1…</code>.</div></div>
-        <div class="fn"><div class="sig">pub fn Recipient::key(Self) -&gt; <span class="r">BytesView</span></div><div class="d">The raw key, for comparing one recipient with another: the point compressed, which is what the bech32 string carries.</div></div>
-        <div class="fn"><div class="sig">pub fn Recipient::new(BytesView) -&gt; <span class="r">Self raise @spec.Refused</span></div><div class="d">From the thirty-three bytes of a compressed point.</div><div class="d">A point that is not on the curve is refused here rather than at sealing time: a recipient is a name for a device, and a name that addresses nothing should not survive being read.</div></div>
+        <div class="fn"><div class="sig">pub fn Recipient::key(Self) -&gt; <span class="r">BytesView</span></div><div class="d">The raw key, compressed SEC 1 form.</div></div>
+        <div class="fn"><div class="sig">pub fn Recipient::new(BytesView) -&gt; <span class="r">Self raise @spec.Refused</span></div><div class="d">From the thirty-three bytes of a compressed point.</div></div>
         <div class="fn"><div class="sig">pub fn Recipient::of(StringView) -&gt; <span class="r">Self raise @spec.Refused</span></div><div class="d">From its written form, <code>age1tag1…</code>.</div></div>
-        <div class="fn"><div class="sig">pub fn Recipient::tag(Self, BytesView) -&gt; <span class="r">Bytes</span></div><div class="d">The four-byte tag that names this key in a stanza, for the encapsulation the sender drew.</div><div class="d">Exposed because a device that holds the key can compute it too: a hardware key that answers only when asked is asked once per stanza, and the tag is what lets it answer "not mine" without unwrapping anything.</div></div>
+        <div class="fn"><div class="sig">pub fn Recipient::tag(Self, BytesView) -&gt; <span class="r">Bytes</span></div><div class="d">The four-byte tag that names this key in a stanza.</div></div>
         <div class="fn"><div class="sig">pub fn Recipient::to_string(Self) -&gt; <span class="r">String</span></div></div>
         <div class="fn"><div class="sig">pub fn Recipient::wrap(Self, file_key~ : BytesView, random~ : &amp;@moonseed.Source) -&gt; <span class="r">@spec.Stanza raise @spec.Refused</span></div></div>
       </div>
 
       <div class="pkg" id="pkg-mlkem768p256tag">
         <h3>mlkem768p256tag</h3>
-        <p class="desc">The tagged recipient type that has to outlive a quantum computer: an ML-KEM-768 key hybridised with a P-256 point, under HPKE.</p>
-        <div class="fn"><div class="sig">pub let public_size : Int32</div><div class="d">How long a public key is: an ML-KEM-768 encapsulation key with an uncompressed P-256 point behind it, written as one string.</div><div class="d">It is written as a sum because the numbers are FIPS 203's and the curve's, and a reader should be able to check them without a calculator.</div></div>
-        <div class="fn"><div class="sig">pub let size : Int32</div><div class="d">How long a secret key is: one thirty-two-byte seed, from which both halves are expanded.</div></div>
-        <div class="fn"><div class="sig">pub fn Identity::from_seed(BytesView) -&gt; <span class="r">Self raise @spec.Refused</span></div><div class="d">A seed derived from a caller's bytes, by HPKE's <code>DeriveKeyPair</code>.</div></div>
-        <div class="fn"><div class="sig">pub fn Identity::generate(random~ : &amp;@moonseed.Source) -&gt; <span class="r">Self raise @spec.Refused</span></div><div class="d">A new seed, drawn from <code>random</code>.</div></div>
-        <div class="fn"><div class="sig">pub fn Identity::key(Self) -&gt; <span class="r">BytesView</span></div><div class="d">The raw seed, for handing to whatever does keep it.</div></div>
-        <div class="fn"><div class="sig">pub fn Identity::new(BytesView) -&gt; <span class="r">Self raise @spec.Refused</span></div><div class="d">From thirty-two bytes of seed.</div></div>
-        <div class="fn"><div class="sig">pub fn Identity::public(Self) -&gt; <span class="r">Recipient</span></div><div class="d">The public half, which is what a sender needs.</div></div>
+        <p class="desc"></p>
+        <div class="fn"><div class="sig">pub let public_size : Int32</div><div class="d">How long a public key is: an ML-KEM-768 encapsulation key with an uncompressed P-256 point behind it.</div></div>
+        <div class="fn"><div class="sig">pub let size : Int32</div><div class="d">How long a secret key is: one thirty-two-byte seed.</div></div>
+        <div class="fn"><div class="sig">pub fn[T] with_identity(Identity, (Identity) -&gt; <span class="r">T raise @spec.Refused) -&gt; T raise @spec.Refused</span></div><div class="d">Run <code>f</code> with <code>identity</code>, wiping its secret seed before returning or raising.</div></div>
+        <div class="fn"><div class="sig">pub fn Identity::from_seed(BytesView) -&gt; <span class="r">Self</span></div></div>
+        <div class="fn"><div class="sig">pub fn Identity::generate(random~ : &amp;@moonseed.Source) -&gt; <span class="r">Self raise @spec.Refused</span></div></div>
+        <div class="fn"><div class="sig">pub fn Identity::key(Self) -&gt; <span class="r">BytesView</span></div></div>
+        <div class="fn"><div class="sig">pub fn Identity::new(BytesView) -&gt; <span class="r">Self raise @spec.Refused</span></div></div>
+        <div class="fn"><div class="sig">pub fn Identity::public(Self) -&gt; <span class="r">Recipient</span></div></div>
         <div class="fn"><div class="sig">pub fn Identity::unwrap(Self, stanza~ : @spec.Stanza) -&gt; <span class="r">Bytes? raise @spec.Refused</span></div></div>
+        <div class="fn"><div class="sig">pub fn Identity::wipe(Self) -&gt; <span class="r">Unit</span></div><div class="d">Overwrite this identity's secret seed bytes with zeroes.</div></div>
         <div class="fn"><div class="sig">pub fn Recipient::code(Self) -&gt; <span class="r">String</span></div><div class="d">The written form, <code>age1tagpq1…</code>.</div></div>
-        <div class="fn"><div class="sig">pub fn Recipient::key(Self) -&gt; <span class="r">BytesView</span></div><div class="d">The raw key, for comparing one recipient with another.</div></div>
+        <div class="fn"><div class="sig">pub fn Recipient::key(Self) -&gt; <span class="r">BytesView</span></div></div>
         <div class="fn"><div class="sig">pub fn Recipient::new(BytesView) -&gt; <span class="r">Self raise @spec.Refused</span></div><div class="d">From the 1249 bytes of a public key.</div></div>
         <div class="fn"><div class="sig">pub fn Recipient::of(StringView) -&gt; <span class="r">Self raise @spec.Refused</span></div><div class="d">From its written form, <code>age1tagpq1…</code>.</div></div>
-        <div class="fn"><div class="sig">pub fn Recipient::tag(Self, BytesView) -&gt; <span class="r">Bytes</span></div><div class="d">The four-byte tag that names this key in a stanza, for the encapsulation the sender drew.</div><div class="d">Only the P-256 half is hashed. The ML-KEM half may be sealed inside the device, unreadable without it, and a tag that cannot be computed without the device would be no use to the reader that has it.</div></div>
+        <div class="fn"><div class="sig">pub fn Recipient::tag(Self, BytesView) -&gt; <span class="r">Bytes</span></div></div>
         <div class="fn"><div class="sig">pub fn Recipient::to_string(Self) -&gt; <span class="r">String</span></div></div>
         <div class="fn"><div class="sig">pub fn Recipient::wrap(Self, file_key~ : BytesView, random~ : &amp;@moonseed.Source) -&gt; <span class="r">@spec.Stanza raise @spec.Refused</span></div></div>
       </div>

@@ -118,6 +118,32 @@ pub fn Opener::new(key~ : BytesView) -> Self raise @spec.Refused {
 }
 
 ///|
+/// An opener positioned directly at STREAM chunk `index` for random-access reads.
+pub fn Opener::at(key~ : BytesView, index~ : Int64) -> Self raise @spec.Refused {
+  if key.length() != @crypt.key_size {
+    raise @spec.Refused::Key(want=@crypt.key_size, got=key.length())
+  }
+  if index < 0L {
+    raise @spec.Refused::Payload(at=0)
+  }
+  let counter = FixedArray::make(11, b'\x00')
+  let mut v = index
+  let mut i = 10
+  while i >= 0 && v > 0L {
+    counter[i] = (v & 0xFFL).to_byte()
+    v = v >> 8
+    i = i - 1
+  }
+  {
+    key: key.to_owned(),
+    counter,
+    chunks: index.to_int(),
+    consumed: 0,
+    last: false,
+  }
+}
+
+///|
 /// How many chunks have been opened.
 pub fn Opener::chunks(self : Opener) -> Int32 {
   self.chunks

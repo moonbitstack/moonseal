@@ -29,18 +29,33 @@ fn rsa_blob(exponent : BytesView, modulus : BytesView) -> Bytes {
 }
 
 ///|
-/// A secret key from the text of a key file: an OpenSSH private key, a PKCS#1
-/// RSA key, or the PKCS#8 wrapper around one.
-///
-/// Whatever comment and options the file carries are ignored, and so is the
-/// public key it repeats: the recipient is rebuilt from the secret, so the two
-/// halves cannot disagree.
+/// A secret key from the text of a key file: an unencrypted OpenSSH private
+/// key, a PKCS#1 RSA key, or a PKCS#8 wrapper around one.
 pub fn Identity::of(text : StringView) -> Self raise @spec.Refused {
+  Identity::of_inner(text, None)
+}
+
+///|
+/// A secret key from an encrypted (or unencrypted) OpenSSH private key file.
+///
+/// Supports `bcrypt` KDF with `aes256-ctr` or `chacha20-poly1305@openssh.com`.
+pub fn Identity::of_encrypted(
+  text : StringView,
+  passphrase~ : StringView,
+) -> Self raise @spec.Refused {
+  Identity::of_inner(text, Some(@utf8.encode(passphrase)))
+}
+
+///|
+fn Identity::of_inner(
+  text : StringView,
+  passphrase : Bytes?,
+) -> Self raise @spec.Refused {
   let (label, der) = @key.dearmor(text) catch {
     _ => raise @spec.Refused::Stanza(want="a PEM private key")
   }
   if label == openssh_label {
-    return openssh_identity(der)
+    return openssh_identity(der, passphrase)
   }
   if label == "RSA PRIVATE KEY" {
     return rsa_identity(
@@ -63,14 +78,92 @@ pub fn Identity::of(text : StringView) -> Self raise @spec.Refused {
 }
 
 ///|
-/// The OpenSSH container: a header naming the cipher and the key derivation,
-/// then the public key, then the private half padded to the cipher's block.
-///
-/// Only the unencrypted form is read. Decrypting one means bcrypt_pbkdf and a
-/// block cipher in counter mode, and the point of an SSH key here is that its
-/// holder already has it — a passphrase on the file is a second lock on the same
-/// door, and `ssh-keygen -p` removes it in one command.
-fn openssh_identity(der : BytesView) -> Identity raise @spec.Refused {
+fn decrypt_aes256_ctr(
+  derived : BytesView,
+  encrypted : BytesView,
+) -> Bytes raise @spec.Refused {
+  guard derived.length() == 48 else {
+    raise @spec.Refused::Stanza(want="48 derived bytes for aes256-ctr")
+  }
+  let block = @aes.Cipher::new(derived.clamped_view(end=32)) catch {
+    _ => raise @spec.Refused::Stanza(want="a valid AES-256 key")
+  }
+  let ctr = @mode.Ctr::new(block, derived.clamped_view(start=32, end=48)) catch {
+    _ => raise @spec.Refused::Stanza(want="a valid AES-256-CTR IV")
+  }
+  ctr.apply(encrypted)
+}
+
+///|
+fn decrypt_openssh_chacha(
+  derived : BytesView,
+  encrypted : BytesView,
+) -> Bytes raise @spec.Refused {
+  guard derived.length() == 64 else {
+    raise @spec.Refused::Stanza(want="64 derived bytes for chacha20-poly1305")
+  }
+  guard encrypted.length() >= 16 else {
+    raise @spec.Refused::Stanza(want="chacha20-poly1305 ciphertext with tag")
+  }
+  let main_key = derived.clamped_view(end=32)
+  let ct = encrypted.clamped_view(end=encrypted.length() - 16)
+  let tag = encrypted.clamped_view(start=encrypted.length() - 16)
+  let nonce = Bytes::make(12, 0)
+  let cipher = @chacha20.Cipher::new(main_key) catch {
+    _ => raise @spec.Refused::Stanza(want="a valid ChaCha20 key")
+  }
+  let poly_block = cipher.block(0U, nonce[:]) catch {
+    _ => raise @spec.Refused::Stanza(want="a valid ChaCha20 nonce")
+  }
+  let poly_key = poly_block.clamped_view(end=32)
+  let computed = @poly1305.mac(poly_key, ct) catch {
+    _ => raise @spec.Refused::Stanza(want="a valid Poly1305 key")
+  }
+  if !@crypt.eq(computed[:], tag) {
+    raise @spec.Refused::Stanza(want="a valid passphrase for OpenSSH key")
+  }
+  cipher.xor(nonce=nonce[:], ct, counter=1U) catch {
+    _ => raise @spec.Refused::Stanza(want="valid ChaCha20 decryption")
+  }
+}
+
+///|
+fn decrypt_openssh(
+  cipher : String,
+  kdf : String,
+  kdf_opts : BytesView,
+  encrypted : BytesView,
+  passphrase : Bytes,
+) -> Bytes raise @spec.Refused {
+  guard kdf == "bcrypt" else {
+    raise @spec.Refused::Stanza(want="bcrypt KDF for encrypted OpenSSH key")
+  }
+  let opts = Wire::new(kdf_opts)
+  let salt = opts.string()
+  let rounds = opts.uint32()
+  let key_len = if cipher == "aes256-ctr" {
+    48
+  } else if cipher == "chacha20-poly1305@openssh.com" {
+    64
+  } else {
+    raise @spec.Refused::Stanza(
+      want="aes256-ctr or chacha20-poly1305@openssh.com cipher",
+    )
+  }
+  let derived = bcrypt_pbkdf(passphrase[:], salt, rounds, key_len)
+  if cipher == "aes256-ctr" {
+    decrypt_aes256_ctr(derived[:], encrypted)
+  } else {
+    decrypt_openssh_chacha(derived[:], encrypted)
+  }
+}
+
+///|
+/// Parse an `openssh-key-v1` container, decrypting if `passphrase` is given.
+fn openssh_identity(
+  der : BytesView,
+  passphrase : Bytes?,
+) -> Identity raise @spec.Refused {
   if der.length() < openssh_magic.length() ||
     !der.clamped_view(end=openssh_magic.length()).equal(openssh_magic) {
     raise @spec.Refused::Stanza(want="an openssh-key-v1 container")
@@ -78,20 +171,27 @@ fn openssh_identity(der : BytesView) -> Identity raise @spec.Refused {
   let wire = Wire::new(der.clamped_view(start=openssh_magic.length()))
   let cipher = wire.text()
   let kdf = wire.text()
-  ignore(wire.string())
-  if cipher != "none" || kdf != "none" {
-    raise @spec.Refused::Stanza(want="an unencrypted OpenSSH private key")
-  }
+  let kdf_opts = wire.string()
   let count = wire.uint32()
   if count != 1 {
     raise @spec.Refused::Stanza(want="an OpenSSH file holding one key")
   }
   ignore(wire.string())
-  let section = Wire::new(wire.string())
+  let raw_section = wire.string()
+  let plain_section : BytesView = if cipher == "none" && kdf == "none" {
+    raw_section
+  } else {
+    match passphrase {
+      None =>
+        raise @spec.Refused::Stanza(want="an unencrypted OpenSSH private key")
+      Some(pass) => decrypt_openssh(cipher, kdf, kdf_opts, raw_section, pass)[:]
+    }
+  }
+  let section = Wire::new(plain_section)
   let check = section.uint32()
   if check != section.uint32() {
     raise @spec.Refused::Stanza(
-      want="an OpenSSH private key with one check word",
+      want="an OpenSSH private key with matching check words",
     )
   }
   let kind = section.text()
@@ -101,9 +201,6 @@ fn openssh_identity(der : BytesView) -> Identity raise @spec.Refused {
     guard public.length() == 32 && secret.length() == 64 else {
       raise @spec.Refused::Stanza(want="a 32-byte Ed25519 key and its seed")
     }
-    // The seed is the first half; the second is the public key again. Ed25519
-    // turns the seed into a signing scalar by hashing it, and X25519 uses the
-    // first half of that hash as its own scalar.
     let scalar = @sha2.hash(secret.clamped_view(end=32), kind=@sha2.Sha512).clamped_view(
       end=32,
     )
@@ -111,7 +208,10 @@ fn openssh_identity(der : BytesView) -> Identity raise @spec.Refused {
     return {
       kind: ed25519_kind,
       blob: ed25519_blob(public),
-      secret: Secret::Ed25519(scalar=scalar.to_owned(), montgomery=target),
+      secret: Secret::Ed25519(
+        scalar=@crypt.mut_bytes(scalar),
+        montgomery=target,
+      ),
     }
   }
   if kind != rsa_kind {
@@ -120,8 +220,6 @@ fn openssh_identity(der : BytesView) -> Identity raise @spec.Refused {
   let modulus = section.mpint()
   let exponent = section.mpint()
   let private_exponent = section.mpint()
-  // The remaining three numbers are the Chinese-remainder halves; the key is
-  // built from the exponent alone, as mooncrypt's RSA does everywhere.
   ignore(section.mpint())
   ignore(section.mpint())
   ignore(section.mpint())
@@ -129,7 +227,6 @@ fn openssh_identity(der : BytesView) -> Identity raise @spec.Refused {
 }
 
 ///|
-/// A PKCS#1 key, as the DER parser hands it over.
 fn rsa_identity(key : @key.RsaPrivate) -> Identity raise @spec.Refused {
   rsa_identity_of(
     key.modulus.to_octets(),
@@ -153,6 +250,6 @@ fn rsa_identity_of(
   {
     kind: rsa_kind,
     blob: rsa_blob(exponent, modulus),
-    secret: Secret::Rsa(key~, modulus=modulus.to_owned()),
+    secret: Secret::Rsa(key~, modulus=@crypt.mut_bytes(modulus)),
   }
 }

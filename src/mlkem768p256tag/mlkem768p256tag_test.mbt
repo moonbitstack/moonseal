@@ -28,9 +28,7 @@ fn pool() -> @moonseed.Replay {
 ///|
 /// The identity behind the published recipient.
 fn identity() -> @mlkem768p256tag.Identity {
-  @mlkem768p256tag.Identity::from_seed(seed[:]) catch {
-    error => abort("the seed does not derive: \{error}")
-  }
+  @mlkem768p256tag.Identity::from_seed(seed[:])
 }
 
 ///|
