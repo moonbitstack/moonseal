@@ -1,6 +1,6 @@
 name = "moonbitstack/moonseal"
 
-version = "0.4.0"
+version = "0.4.1"
 
 readme = "README.md"
 
@@ -70,8 +70,8 @@ source = "src"
 
 import {
   "moonbitstack/moonbase@0.9.0",
-  "moonbitstack/mooncrypt@0.9.0",
-  "moonbitstack/moonknob@0.5.0",
+  "moonbitstack/mooncrypt@0.9.1",
+  "moonbitstack/moonknob@0.5.1",
   "moonbitstack/moonseed@0.4.0",
   "moonbitstack/moonvar@0.6.0",
 }
